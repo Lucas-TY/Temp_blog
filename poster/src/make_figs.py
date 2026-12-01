@@ -57,6 +57,9 @@ plt.rcParams.update({
 # scenario order: sharpest first (share of sharp positions at T_t = 1, target-only run)
 _sh1 = SH[(SH.src == "to-k2") & np.isclose(SH["T"], 1.0)].set_index("scenario")
 ORDER = list(_sh1["sharp%"].sort_values(ascending=False).index)
+NAVY = "#12233b"
+CATEGORY = [("Code", ["humaneval", "livecodebench"]), ("Math", ["gsm8k", "math500", "aime"]),
+            ("Knowledge", ["mmlu", "ceval"]), ("QA", ["financeqa", "simpleqa"]), ("Chat", ["mtbench"])]
 
 
 def save(fig, name):
@@ -75,23 +78,33 @@ def ver_handles(marker=True):
 
 # ------------------------------------------------------------------ 1. scenario shape -> tau -> speed-up
 def fig_scenarios():
-    y = np.arange(len(ORDER))
-    fig = plt.figure(figsize=(6.8, 5.6))
-    gs = fig.add_gridspec(1, 4, width_ratios=[0.92, 1.0, 1.0, 0.9], wspace=0.14, left=0.215, right=0.985,
-                          top=0.815, bottom=0.118)
+    # rows grouped by benchmark category, sharpest first inside each group
+    order, y, heads, pos = [], [], [], 0.0
+    for cat, members in CATEGORY:
+        members = sorted(members, key=ORDER.index)
+        heads.append((cat, pos, pos + len(members) - 1))
+        for s in members:
+            order.append(s)
+            y.append(pos)
+            pos += 1
+        pos += 0.55
+    y = np.array(y)
+    fig = plt.figure(figsize=(6.8, 5.9))
+    gs = fig.add_gridspec(1, 4, width_ratios=[0.92, 1.0, 1.0, 0.9], wspace=0.14, left=0.272, right=0.985,
+                          top=0.825, bottom=0.112)
     ax = fig.add_subplot(gs[0])
-    left = np.zeros(len(ORDER))
+    left = np.zeros(len(order))
     for b in ("flat", "medium", "sharp"):
-        w = _sh1.loc[ORDER, b + "%"].values
+        w = _sh1.loc[order, b + "%"].values
         ax.barh(y, w, left=left, height=0.58, color=BUCKET[b], edgecolor=SURF, linewidth=2)
         left += w
-    for i, s in enumerate(ORDER):
+    for i, s in zip(y, order):
         ax.text(96, i, f"{_sh1.loc[s, 'sharp%']:.0f}%", ha="right", va="center", fontsize=13, color=INK)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100], ["0", "50", "100"])
     ax.get_xticklabels()[-1].set_ha("right")
-    ax.set_yticks(y, [NAME[s] for s in ORDER], color=INK, fontsize=14)
-    ax.set_ylim(len(ORDER) - 0.45, -0.55)
+    ax.set_yticks(y, [NAME[s] for s in order], color=INK, fontsize=14)
+    ax.set_ylim(y[-1] + 0.55, -0.55)
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("% of positions", fontsize=13.5)
     ax.legend(handles=[Patch(fc=BUCKET[b], ec="none", label=b) for b in ("flat", "medium", "sharp")],
@@ -105,14 +118,14 @@ def fig_scenarios():
         a = fig.add_subplot(gs[col], sharey=ax)
         tau = MAIN[MAIN.tag.isin(tags.values()) & np.isclose(MAIN["T"], 1.0)].pivot(index="scenario", columns="ver",
                                                                                      values="tau")
-        for i, s in enumerate(ORDER):
+        for i, s in zip(y, order):
             r = tau.loc[s]
             a.plot([r.min(), r.max()], [i, i], color="#c9c8c2", lw=1.2, zorder=1)
         for j, v in enumerate(VERS):
-            a.scatter(tau.loc[ORDER, v], y + 0.17 * (j - 1), s=78, color=C[v], edgecolor=SURF, linewidth=1.3,
+            a.scatter(tau.loc[order, v], y + 0.17 * (j - 1), s=78, color=C[v], edgecolor=SURF, linewidth=1.3,
                       zorder=3)
         a.axvline(k + 1, color=MUTED, lw=1)
-        a.text(k + 1 - (xlim[1] - xlim[0]) * 0.03, len(ORDER) - 0.62, f"max {k + 1}", ha="right", va="bottom",
+        a.text(k + 1 - (xlim[1] - xlim[0]) * 0.03, y[-1] + 0.38, f"max {k + 1}", ha="right", va="bottom",
                fontsize=13, color=INK2)
         a.set_xlim(*xlim)
         a.set_xticks(ticks)
@@ -135,11 +148,18 @@ def fig_scenarios():
            for k, tags in ((2, BASE), (5, K5))}
     for (k, su), x in zip(sus.items(), (0.26, 0.76)):
         ax3.text(x, 1.035, f"k = {k}", transform=ax3.transAxes, fontsize=13, color=INK2, ha="center")
-        for i, s in enumerate(ORDER):
+        for i, s in zip(y, order):
             ax3.text(x, i, f"{su[s]:.2f}×", ha="center", va="center", fontsize=13, color=INK,
                      transform=ax3.get_yaxis_transform())
     ax3.axis("off")
     ax3.text(0.51, 1.125, "Speed-up", transform=ax3.transAxes, fontsize=14, color=INK, weight="bold", ha="center")
+    # category names at the left edge, a hairline between groups
+    to_fig = lambda v: fig.transFigure.inverted().transform(ax.transData.transform((0, v)))[1]
+    for n, (cat, first, last) in enumerate(heads):
+        fig.text(0.004, to_fig(first), cat, ha="left", va="center", fontsize=14, weight="bold", color=NAVY)
+        if n:
+            yy = to_fig(first - 0.775)
+            fig.add_artist(Line2D([0.004, 0.985], [yy, yy], color=GRID, lw=1.1))
     save(fig, "scenarios")
     return taus, sus
 

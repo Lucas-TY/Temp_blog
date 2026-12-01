@@ -33,7 +33,6 @@ to see in it, not how it was made.
 
 ## Logo
 
-`src/poster.html` has a slot at the top right of the header for the Harvard SEAS logo. Download the
-official PNG from the SEAS brand-assets site (Harvard login) and save it as
-`src/assets/seas-logo.png`, then rebuild. The slot stays empty while the file is absent. Use the
-official file unchanged and do not place non-Harvard logos next to it.
+The header carries the Harvard SEAS logo, `src/assets/seas-logo.svg`. It is the SVG that
+seas.harvard.edu serves in its own page header, saved unchanged: no redrawing, recoloring or
+re-spacing. No other logo is placed on the poster.

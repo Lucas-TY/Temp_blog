@@ -34,7 +34,7 @@
   .by .name { font-weight: 900; font-size: 26pt; color: var(--navy); }
   .by .aff { color: var(--ink2); }
   .key { margin-left: auto; display: flex; gap: 0.4in; font-size: 20pt; color: var(--ink); }
-  .logo { position: absolute; right: 0; top: 0; height: 1.3in; width: auto; }
+  .logo { position: absolute; right: 0; top: 0; height: 1.2in; width: auto; }
 
   /* main findings */
   .findings { margin-top: 0.5in; background: var(--navy); color: #fff; border-radius: 0.14in; padding: 0.3in 0.5in 0.36in; }
@@ -71,12 +71,14 @@
   dl.spec dd { margin: 0; }
 
   table { border-collapse: collapse; width: 100%; font-size: 17pt; line-height: 1.25; margin: 0.2in 0 0.08in; }
-  th { text-align: left; font-weight: 700; color: var(--ink2); font-size: 15pt; padding: 0 0.1in 0.07in 0; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
-  td { padding: 0.09in 0.1in 0.09in 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { text-align: left; font-weight: 700; color: var(--ink2); font-size: 15pt; padding: 0 0.16in 0.07in 0; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+  td { padding: 0.09in 0.16in 0.09in 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   tr:last-child td { border-bottom: 0; }
   td.num, th.num { text-align: right; padding-right: 0.16in; font-variant-numeric: tabular-nums; }
   td.vn { font-weight: 900; white-space: nowrap; }
   .math { white-space: nowrap; }
+  .vn { white-space: nowrap; }
+  .vn span { font-weight: 400; color: var(--ink2); }
 
   .dark { border-top: 0; background: var(--navy); color: #fff; border-radius: 0.14in; padding: 0.36in 0.44in 0.4in; }
   .dark h2 { color: #fff; margin-bottom: 0.2in; }
@@ -86,20 +88,17 @@
   .dark ol li::marker { font-weight: 900; color: var(--warm); }
   .dark b { color: #fff; }
 
-  footer { border-top: 1.5px solid var(--rule); padding-top: 0.24in; display: grid; grid-template-columns: 2.2fr 1fr auto; gap: 0.5in; font-size: 14pt; line-height: 1.34; color: var(--ink2); }
+  footer { border-top: 1.5px solid var(--rule); padding-top: 0.24in; display: grid; grid-template-columns: 1fr; font-size: 14pt; line-height: 1.34; color: var(--ink2); }
   footer b { color: var(--ink); }
   footer .refs span { display: block; margin-bottom: 0.04in; }
-  .qr { display: flex; gap: 0.2in; align-items: center; }
-  .qr img { width: 1.22in; height: 1.22in; display: block; }
-  .qr div { max-width: 2.1in; }
 </style>
 </head>
 <body>
 <div class="poster">
 
 <header>
-  <!-- official Harvard SEAS logo: save the PNG from the SEAS brand-assets site as assets/seas-logo.png; hidden while the file is absent -->
-  <img class="logo" src="assets/seas-logo.png" alt="" onerror="this.remove()">
+  <!-- official Harvard SEAS logo, the file served by seas.harvard.edu, unmodified -->
+  <img class="logo" src="assets/seas-logo.svg" alt="Harvard School of Engineering and Applied Sciences">
   <h1>What Decides Acceptance in<br>Speculative Decoding?</h1>
   <div class="sub">Temperature, distribution shape and verification rule, measured in 10 scenarios on Qwen3.8-27B
     with its MTP draft head</div>
@@ -136,8 +135,8 @@
   <div class="col">
     <section>
       <h2>Objective</h2>
-      <p>A cheap draft proposes k tokens and the target model checks them in one pass. The speed-up follows
-        <b>τ, the tokens emitted per verify step.</b> We measure what moves τ:</p>
+      <p>A cheap draft proposes k tokens and the target model checks them in one pass. Speed-up follows
+        <b>τ, the tokens emitted per verify step.</b> We ask:</p>
       <ol class="q">
         <li>Which draft temperature T<sub>d</sub> suits a target temperature T<sub>t</sub>? <span class="go">→ 2</span></li>
         <li>Are drafts rejected at flat or at sharp positions? <span class="go">→ 1, 3</span></li>
@@ -149,28 +148,30 @@
     <section>
       <h2>Methods</h2>
       <dl class="spec">
-        <dt>Model</dt><dd>Qwen3.8-27B. Its one-layer MTP head drafts k = 2, 3 or 5 tokens.</dd>
-        <dt>Tasks</dt><dd>10 benchmarks: code, math, multiple-choice knowledge, open QA and chat.</dd>
-        <dt>Sampling</dt><dd>T<sub>t</sub> ∈ {0.3, 0.6, 1.0, 1.2}; T<sub>d</sub> = T<sub>t</sub>, and at k = 2
-          every T<sub>d</sub> × T<sub>t</sub> pair.</dd>
+        <dt>Model</dt><dd>Qwen3.8-27B with its MTP draft head</dd>
+        <dt>Tasks</dt><dd>10 benchmarks in 5 categories (section 1)</dd>
+        <dt>k</dt><dd>draft tokens proposed per step: 2, 3 or 5</dd>
+        <dt>τ</dt><dd>tokens emitted per verify step, ≤ k + 1</dd>
+        <dt>T<sub>t</sub>, T<sub>d</sub></dt><dd>target and draft temperature, 0.3 to 1.2</dd>
+        <dt>p, q</dt><dd>target and draft next-token distributions</dd>
       </dl>
       <table>
-        <tr><th>Verifier</th><th>Draft token</th><th>Accept x when</th><th>Rate α<sub>i</sub></th></tr>
-        <tr><td class="vn"><i class="v to"></i>TO</td><td>argmax q</td><td class="math">u ≤ p(x)</td><td class="math">p(argmax q)</td></tr>
-        <tr><td class="vn"><i class="v rs"></i>RS</td><td>x ~ q</td><td class="math">u ≤ p(x) / q(x)</td><td class="math">Σ min(p, q)</td></tr>
-        <tr><td class="vn"><i class="v block"></i>Block</td><td>x ~ q</td><td>joint test, longest prefix kept</td><td>≥ RS</td></tr>
+        <tr><th>Verifier</th><th>Draft</th><th>Accept x when</th><th>Rate α<sub>i</sub></th></tr>
+        <tr><td class="vn"><i class="v to"></i>TO <span>target-only</span></td><td class="math">argmax q</td><td class="math">u ≤ p(x)</td><td class="math">p(argmax q)</td></tr>
+        <tr><td class="vn"><i class="v rs"></i>RS <span>rejection sampling</span></td><td class="math">x ~ q</td><td class="math">u ≤ p(x) / q(x)</td><td class="math">Σ min(p, q)</td></tr>
+        <tr><td class="vn"><i class="v block"></i>Block <span>verification</span></td><td class="math">x ~ q</td><td class="math">joint test</td><td>≥ RS</td></tr>
       </table>
-      <p class="cap" style="margin-bottom:0">u: uniform coin. p, q: target and draft next-token distributions.</p>
+      <p class="cap" style="margin-bottom:0">u: uniform random number. α<sub>i</sub>: acceptance rate of draft token i. Block tests the whole draft jointly and keeps the longest accepted prefix.</p>
     </section>
 
     <section>
       <h2><span class="n">1</span><span>Task shape sets the ceiling</span></h2>
       <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of sharp, medium and flat positions, accepted length for three verifiers with 2 and with 5 draft tokens, and speed-up">
       <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1. Sharp: target top-1 probability ≥ 0.9; flat: &lt; 0.5.
-        τ is at most k + 1. Speed-up: RS against no speculation.</p>
+        Speed-up: RS against no speculation.</p>
       <ul>
         <li><b>Code and math are sharp.</b> HumanEval: 95% sharp, τ = 5.45 of 6.</li>
-        <li><b>QA and chat are flat.</b> SimpleQA: 51% sharp, τ = 3.28 of 6.</li>
+        <li><b>Knowledge, QA and chat are flatter.</b> SimpleQA: 51% sharp, τ = 3.28 of 6.</li>
         <li><b>Long drafts pay off on sharp text:</b> k = 2 → 5 lifts HumanEval 2.3× → 3.5×, SimpleQA 1.9× → 2.0×.</li>
       </ul>
     </section>
@@ -204,7 +205,7 @@
     <section>
       <h2><span class="n">4</span><span>Acceptance falls linearly with entropy</span></h2>
       <img class="fig" src="figs/entropy.svg" alt="First-draft acceptance against mean target entropy per scenario and temperature, for 2 and 5 draft tokens, with linear fits per verifier">
-      <p class="cap">One point per scenario × T<sub>t</sub> (6 cells above 2 nats left out).</p>
+      <p class="cap">One point per scenario × T<sub>t</sub> (6 cells above 2 nats left out). α<sub>1</sub>: acceptance of the first draft token only; section 3 shows every position.</p>
       <ul>
         <li>Per nat of target entropy, α<sub>1</sub> drops <b>0.34–0.38 with TO</b> but only
           <b>0.19–0.23 with RS and Block,</b> in line with the entropy bounds of Li et al.</li>
@@ -260,14 +261,6 @@
     <span>Z. Sun, U. Mendlovic, Y. Leviathan, et al. Block Verification Accelerates Speculative Decoding. arXiv:2403.10444.</span>
     <span>Y. Leviathan, M. Kalman, Y. Matias. Fast Inference from Transformers via Speculative Decoding. ICML 2023.</span>
   </div>
-  <div>
-    <b>Notation.</b> τ: tokens emitted per verify step. k: draft tokens per step.
-    T<sub>t</sub>, T<sub>d</sub>: target and draft temperature.
-  </div>
-  <div class="qr">
-    <img src="figs/qr.svg" alt="QR code linking to github.com/Lucas-TY/Temp_blog">
-    <div><b>Source and figures</b><br>github.com/Lucas-TY/<wbr>Temp_blog</div>
-  </div>
 </footer>
 
 </div>
@@ -285,7 +278,7 @@ if (location.search.includes("measure")) window.addEventListener("load", () => {
     const b = e.getBoundingClientRect(); return t + b.width * b.height; }, 0) / (96 * 96);
   const sheet = 24 * 36;
   const text = area("h1, .sub, .by, .eyebrow, .tile, h2, section p, section ul, section ol, section dl, table, footer > div");
-  const fig = area("img.fig, .qr img");
+  const fig = area("img.fig");
   document.body.setAttribute("data-measure", cols.join(" | ") + " ; header " + r("header") + " findings " + r(".findings") +
     " footer " + r("footer") + " doc " + (document.documentElement.scrollHeight / 96).toFixed(2) +
     " ; text " + (100 * text / sheet).toFixed(0) + "% figure " + (100 * fig / sheet).toFixed(0) + "% of sheet");
