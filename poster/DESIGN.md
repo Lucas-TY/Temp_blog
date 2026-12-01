@@ -3,9 +3,10 @@
 ## Philosophy: Quiet Instrument (Refined)
 
 The poster is designed as a precision measuring instrument: crisp white paper, deep Harvard navy
-(`#0f223d`), restrained Harvard crimson (`#a51c30`), and a colorblind-safe categorical triad reserved
-exclusively for the three verifiers (cobalt `#2563eb` = target-only, vermilion `#e05a1e` = rejection
-sampling, emerald-teal `#0d9488` = block verification). Every colored mark means the same thing
+(`#0f223d`), restrained Harvard crimson (`#a51c30`), and a colorblind-safe categorical triad from the blue-red
+research palette reserved exclusively for the three verifiers (steel blue `#2f67b5` = target-only, salmon
+`#de7350` = rejection sampling, brick `#9c3d3a` = block verification; sequential fills use the blue ramp
+`#e7edf4` → `#4973a8`). Every colored mark means the same thing
 everywhere on the sheet—legend pill, tables, and all six charts.
 
 Space does the organizing. Sections remain unboxed on white paper with 1.5 in outer margins on all

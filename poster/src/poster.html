@@ -16,9 +16,10 @@
     --crimson: #a51c30;
     --on-navy: #ccd6e6;
     --gold: #f4be87;
-    --to: #2563eb;
-    --rs: #e05a1e;
-    --block: #0d9488;
+    --to: #2f67b5;
+    --rs: #de7350;
+    --block: #9c3d3a;
+    --ok: #4973a8; --ok-bg: #e7edf4; --ok-ink: #2c4a75;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -47,9 +48,9 @@
     font-weight: 800; font-size: 14.5pt; line-height: 1.15; white-space: nowrap;
   }
   .vtag .v { margin-right: 0; width: 0.52em; height: 0.52em; }
-  .vtag.to { background: rgba(37, 99, 235, 0.10); color: #1d4ed8; }
-  .vtag.rs { background: rgba(224, 90, 30, 0.11); color: #b84210; }
-  .vtag.block { background: rgba(13, 148, 136, 0.11); color: #0a746a; }
+  .vtag.to { background: rgba(47, 103, 181, 0.11); color: #22508f; }
+  .vtag.rs { background: rgba(222, 115, 80, 0.15); color: #b8502f; }
+  .vtag.block { background: rgba(156, 61, 58, 0.11); color: #8a3330; }
 
   /* header */
   header { position: relative; }
@@ -261,17 +262,17 @@
   footer b { color: var(--navy); font-weight: 800; }
   footer .refs span { display: block; margin-bottom: 0.03in; }
 
-  /* ---------- alternative chart palettes: poster.html?palette=pastel | bluered (figures from figs/<name>/) */
+  /* ---------- chart palette: blue-red by default; poster.html?palette=pastel | original (figures from figs/<name>/) */
   html[data-palette="pastel"] { --to: #3a8cd0; --rs: #ee7a55; --block: #2f7d4b; --ok: #2f7d4b; --ok-bg: #eaf5ea; --ok-ink: #236a3d; }
   html[data-palette="pastel"] .vtag.to { background: rgba(58, 140, 208, 0.12); color: #1f6aa8; }
   html[data-palette="pastel"] .vtag.rs { background: rgba(238, 122, 85, 0.15); color: #c4502c; }
   html[data-palette="pastel"] .vtag.block { background: rgba(47, 125, 75, 0.12); color: #236a3d; }
-  html[data-palette="bluered"] { --to: #2f67b5; --rs: #de7350; --block: #9c3d3a; --ok: #4973a8; --ok-bg: #e7edf4; --ok-ink: #2c4a75; }
-  html[data-palette="bluered"] .vtag.to { background: rgba(47, 103, 181, 0.11); color: #22508f; }
-  html[data-palette="bluered"] .vtag.rs { background: rgba(222, 115, 80, 0.15); color: #b8502f; }
-  html[data-palette="bluered"] .vtag.block { background: rgba(156, 61, 58, 0.11); color: #8a3330; }
-  html[data-palette] .schematic rect[stroke="#0d9488"] { fill: var(--ok-bg); stroke: var(--ok); }
-  html[data-palette] .schematic text[fill="#0a746a"] { fill: var(--ok-ink); }
+  html[data-palette="original"] { --to: #2563eb; --rs: #e05a1e; --block: #0d9488; --ok: #0d9488; --ok-bg: #e6f5f3; --ok-ink: #0a746a; }
+  html[data-palette="original"] .vtag.to { background: rgba(37, 99, 235, 0.10); color: #1d4ed8; }
+  html[data-palette="original"] .vtag.rs { background: rgba(224, 90, 30, 0.11); color: #b84210; }
+  html[data-palette="original"] .vtag.block { background: rgba(13, 148, 136, 0.11); color: #0a746a; }
+  .schematic rect[stroke="#0d9488"] { fill: var(--ok-bg); stroke: var(--ok); }
+  .schematic text[fill="#0a746a"] { fill: var(--ok-ink); }
 
   /* ---------- classic conference template: poster.html?theme=classic
      navy title band, tinted page, white section boxes with navy title bars */
@@ -330,7 +331,7 @@
   html[data-theme="classic"] footer { border-top: 0; }
 </style>
 <script>
-/* variants: ?palette=pastel|bluered swaps the chart palette, ?theme=classic the page template */
+/* variants: ?palette=pastel|original swaps the chart palette, ?theme=classic the page template */
 const VARIANT = new URLSearchParams(location.search);
 for (const k of ["palette", "theme"]) if (VARIANT.get(k)) document.documentElement.dataset[k] = VARIANT.get(k);
 if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => {

@@ -14,7 +14,8 @@ CS 2680 final project poster, 24 x 36 in (portrait).
 
 Rebuild: `cd src && ./build.sh` (needs Python with pandas and matplotlib, the Inter 4 static fonts, `chromium` or Chrome, `pdftoppm`).
 
-Variants (same content, built next to the main poster into `variants/`): `cd src && ./build.sh pastel bluered classic`.
-`pastel` and `bluered` swap the chart palette (figures in `src/figs/<name>/`, page opened as `poster.html?palette=<name>`);
-`classic` is the boxed conference template (navy title band, white section boxes with title bars, `poster.html?theme=classic`).
-Combine with `+`, e.g. `./build.sh classic+bluered`.
+The chart palette is the blue-red research palette (steel blue / salmon / brick; checked for colour-blind separation).
+Variants (same content, built into `variants/`): `cd src && ./build.sh pastel original classic`.
+`pastel` and `original` (the first cobalt / vermilion / teal palette) swap the chart palette (figures in `src/figs/<name>/`,
+page opened as `poster.html?palette=<name>`); `classic` is the boxed conference template (`poster.html?theme=classic`).
+Combine with `+`, e.g. `./build.sh classic+pastel`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build the poster: figures (SVG) -> poster.pdf (24 x 36 in, vector) -> poster.png preview.
-# Variants: ./build.sh pastel bluered classic classic+bluered -> ../variants/poster-<name>.pdf/.png
-#   pastel | bluered = chart palette (figs/<name>/), classic = boxed conference template.
+# Variants: ./build.sh pastel original classic classic+pastel -> ../variants/poster-<name>.pdf/.png
+#   pastel | original = chart palette (figs/<name>/; default is blue-red), classic = boxed conference template.
 # Needs python with pandas + matplotlib, chromium or Google Chrome, and pdftoppm.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -37,7 +37,7 @@ for v in "$@"; do
   for part in ${v//+/ }; do
     case "$part" in
       classic) q+="&theme=classic" ;;
-      pastel | bluered) PALETTE="$part" "$PYTHON" make_figs.py > /dev/null; q+="&palette=$part" ;;
+      pastel | original) PALETTE="$part" "$PYTHON" make_figs.py > /dev/null; q+="&palette=$part" ;;
       *) echo "Error: unknown variant $part" >&2; exit 1 ;;
     esac
   done

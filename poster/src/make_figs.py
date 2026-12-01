@@ -17,9 +17,9 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# PALETTE=pastel | bluered writes an alternative chart palette to figs/<name>/ (poster.html?palette=<name>)
-PALETTE = os.environ.get("PALETTE", "")
-FIG = os.path.join(HERE, "figs", PALETTE)
+# chart palette: bluered (default, figs/); PALETTE=pastel | original writes figs/<name>/ (poster.html?palette=<name>)
+PALETTE = os.environ.get("PALETTE", "bluered")
+FIG = os.path.join(HERE, "figs", "" if PALETTE == "bluered" else PALETTE)
 os.makedirs(FIG, exist_ok=True)
 
 
@@ -70,7 +70,7 @@ elif PALETTE == "bluered":  # steel blue / cream / brick, after the blue-red res
         "tau_blue", ["#f3f6fa", "#e7edf4", "#afc0d6", "#7f9dbf", "#4973a8", "#2c4a75"])
     K_RAMP = {2: "#edc0a0", 3: "#df8f79", 5: "#9c3d3a"}
     FLAT_BG, PRED_BAND, PRED_TXT, K_LINE, FRAME = "#fcf5ea", "#e7edf4", "#2c4a75", "#f0d9cb", "#df8f79"
-elif PALETTE:
+elif PALETTE != "original":  # original = the first poster palette (cobalt / vermilion / teal)
     raise SystemExit(f"unknown PALETTE {PALETTE!r}")
 
 plt.rcParams.update({
