@@ -141,7 +141,7 @@ def fig_scenarios():
     fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, mfc=C[v], mec=SURF, mew=1.2, label=VSHORT[v])
                         for v in VERS], loc="lower center", bbox_to_anchor=(xc, p0.y1 + 0.002), ncol=3, fontsize=13,
                columnspacing=1.0, handletextpad=0.05, borderaxespad=0.2)
-    fig.text(xc, 0.012, "τ, tokens per verify step", ha="center", va="bottom", fontsize=15, color=INK2)
+    fig.text(xc, 0.012, "τ, accepted tokens per step", ha="center", va="bottom", fontsize=15, color=INK2)
 
     ax3 = fig.add_subplot(gs[3], sharey=ax)
     sus = {k: SP[(SP.tag == tags["rs"]) & np.isclose(SP["T"], 1.0)].set_index("scenario").speedup
