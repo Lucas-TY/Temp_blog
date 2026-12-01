@@ -33,7 +33,7 @@
   /* Harvard Catalyst rubric: exact 1.5 in clean outer margin on every edge */
   .poster { width: 24in; height: 36in; padding: 1.5in; display: flex; flex-direction: column; }
   sub { font-size: 0.72em; line-height: 0; }
-  b, strong { font-weight: 750; color: var(--ink); }
+  b, strong { font-weight: 800; color: var(--ink); }
   .nw { white-space: nowrap; }
 
   /* verifier dots & mini-pills */
@@ -44,7 +44,7 @@
   .vtag {
     display: inline-flex; align-items: center; gap: 0.065in;
     padding: 0.025in 0.1in 0.025in 0.08in; border-radius: 999px;
-    font-weight: 750; font-size: 14.5pt; line-height: 1.15; white-space: nowrap;
+    font-weight: 800; font-size: 14.5pt; line-height: 1.15; white-space: nowrap;
   }
   .vtag .v { margin-right: 0; width: 0.52em; height: 0.52em; }
   .vtag.to { background: rgba(37, 99, 235, 0.10); color: #1d4ed8; }
@@ -61,7 +61,7 @@
   .logo { position: absolute; right: 0; top: 0.02in; height: 1.16in; width: auto; }
   h1 {
     margin: 0; font-family: "Inter Display", "Inter", "Lato", sans-serif;
-    font-size: 88pt; font-weight: 850; line-height: 0.98; letter-spacing: -0.026em;
+    font-size: 88pt; font-weight: 900; line-height: 0.98; letter-spacing: -0.026em;
     color: var(--navy); max-width: 16.8in;
   }
   .sub {
@@ -113,12 +113,12 @@
   .tile-ico svg { width: 0.24in; height: 0.24in; }
   .tile .num {
     font-family: "Inter Display", "Inter", sans-serif;
-    font-size: 47pt; font-weight: 850; line-height: 1.02; letter-spacing: -0.025em;
+    font-size: 47pt; font-weight: 900; line-height: 1.02; letter-spacing: -0.025em;
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .tile .num .arrow { color: var(--gold); font-weight: 700; }
   .tile .lab { margin-top: 0.09in; font-size: 16.5pt; line-height: 1.3; color: var(--on-navy); }
-  .tile .lab b { color: #ffffff; font-weight: 750; }
+  .tile .lab b { color: #ffffff; font-weight: 800; }
 
   /* body: 3 columns, 0.6 in gutters, dual-tone architectural top rules */
   main {
@@ -143,7 +143,7 @@
   h2 {
     margin: 0 0 0.14in;
     font-family: "Inter Display", "Inter", sans-serif;
-    font-size: 34.5pt; font-weight: 820; line-height: 1.08; letter-spacing: -0.02em;
+    font-size: 34.5pt; font-weight: 900; line-height: 1.08; letter-spacing: -0.02em;
     color: var(--navy); display: flex; gap: 0.16in; align-items: flex-start;
   }
   h2.plain-ico { align-items: center; gap: 0.14in; }
@@ -209,7 +209,7 @@
     font-size: 16.5pt; line-height: 1.24; margin: 0.16in 0 0.09in;
   }
   thead th {
-    text-align: left; font-weight: 750; color: var(--navy); font-size: 14pt;
+    text-align: left; font-weight: 800; color: var(--navy); font-size: 14pt;
     letter-spacing: 0.02em; background: var(--tint);
     padding: 0.075in 0.095in; border-top: 1.2px solid var(--rule); border-bottom: 1.5px solid var(--navy);
     vertical-align: bottom;
@@ -220,7 +220,7 @@
     padding: 0.08in 0.095in; border-bottom: 1px solid var(--rule); vertical-align: middle;
   }
   tbody tr:last-child td { border-bottom: 0; }
-  tbody tr.best td { background: rgba(15, 34, 61, 0.05); font-weight: 750; color: var(--navy); }
+  tbody tr.best td { background: rgba(15, 34, 61, 0.05); font-weight: 800; color: var(--navy); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .math { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
@@ -250,7 +250,7 @@
     display: flex; align-items: center; justify-content: center;
     font-variant-numeric: tabular-nums;
   }
-  .dark b { color: #ffffff; font-weight: 750; }
+  .dark b { color: #ffffff; font-weight: 800; }
 
   /* footer */
   footer {
@@ -258,7 +258,7 @@
     display: grid; grid-template-columns: 2.15fr 1fr; gap: 0.45in;
     font-size: 13pt; line-height: 1.35; color: var(--ink2);
   }
-  footer b { color: var(--navy); font-weight: 750; }
+  footer b { color: var(--navy); font-weight: 800; }
   footer .refs span { display: block; margin-bottom: 0.03in; }
 </style>
 </head>
@@ -288,7 +288,7 @@
 <div class="findings">
   <div class="findings-head">
     <span class="eyebrow">Main quantitative findings</span>
-    <span class="scale-tag">Qwen3.8-27B (MTP) &nbsp;·&nbsp; 10 benchmarks &nbsp;·&nbsp; 13.6M verify steps</span>
+    <span class="scale-tag">Qwen3.8-27B (MTP) &nbsp;·&nbsp; 10 benchmarks</span>
   </div>
   <div class="tiles">
     <div class="tile">
@@ -300,7 +300,7 @@
         </span>
         <div class="num">1.5–3.5×</div>
       </div>
-      <div class="lab"><b>Faster decoding</b> across all 10 benchmarks at <span class="nw">T<sub>t</sub> ≤ 1</span>: <span class="nw">1.5–2.3×</span> (<span class="nw">k = 2</span>), <span class="nw">1.7–3.5×</span> (<span class="nw">k = 5</span>)</div>
+      <div class="lab"><b>Faster decoding</b> across all 10 benchmarks at <span class="nw">T<sub>t</sub> ≤ 1</span>, with 2 to 5 draft tokens</div>
     </div>
 
     <div class="tile">
@@ -340,7 +340,7 @@
         </span>
         <div class="num">≤ 0.024</div>
       </div>
-      <div class="lab"><b>Offline τ prediction error</b> from logged p and q across all 360 (task, T, k, verifier) cells</div>
+      <div class="lab"><b>Offline τ prediction error</b> from logged p and q, in every setting</div>
     </div>
   </div>
 </div>
@@ -358,7 +358,7 @@
         <span>Objective</span>
       </h2>
       <p>A lightweight draft proposes <b>k tokens</b> from q; the target verifies all k in one pass under p.
-        Speed-up scales with <b>τ, tokens emitted per step</b> (accepted drafts + 1, max <span class="nw">k + 1</span>).</p>
+        Speed-up scales with <b>τ, tokens accepted by the target per step</b> (accepted drafts + 1, max <span class="nw">k + 1</span>).</p>
 
       <!-- Minimalist pipeline visual anchor -->
       <div class="schematic" aria-label="Speculative decoding step schematic">
@@ -393,14 +393,14 @@
           <polygon points="483,31 492,36 483,41" fill="#87909c"/>
 
           <rect x="496" y="12" width="142" height="48" rx="8" fill="#0f223d"/>
-          <text x="567" y="33" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">Emit τ = 4</text>
+          <text x="567" y="33" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">Accepted τ = 4</text>
           <text x="567" y="50" text-anchor="middle" font-size="11.5" fill="#f4be87">3 drafts + 1 bonus</text>
         </svg>
       </div>
 
       <ol class="q">
         <li>How should draft T<sub>d</sub> track target T<sub>t</sub>? <span class="go">→ 2</span></li>
-        <li>Where do rejections occur: flat or sharp? <span class="go">→ 1, 3</span></li>
+        <li>Where do rejections occur: flat or sharp? <span class="go">→ 1, 3, 4</span></li>
         <li>When do RS &amp; Block beat target-only? <span class="go">→ 3, 4, 6</span></li>
         <li>Can p, q predict τ—and what drives jitter? <span class="go">→ 5</span></li>
       </ol>
@@ -422,8 +422,9 @@
         <dt>Model</dt><dd>Qwen3.8-27B with built-in MTP draft head</dd>
         <dt>Tasks</dt><dd>10 benchmarks in 5 categories (section 1)</dd>
         <dt>Drafts (k)</dt><dd>2, 3, or 5 draft tokens proposed per step</dd>
-        <dt>Sampling</dt><dd>T<sub>t</sub>, T<sub>d</sub> ∈ [0.3, 1.2] · 13.6M steps logged</dd>
+        <dt>Sampling</dt><dd>temperatures T<sub>t</sub>, T<sub>d</sub> ∈ {0.3, 0.6, 1.0, 1.2}</dd>
         <dt>Logged</dt><dd>target p and draft q recorded at every slot</dd>
+        <dt>Entropy</dt><dd>uncertainty of p, in bits: 0 = one certain token, 1 = two equally likely</dd>
       </dl>
       <table>
         <thead>
@@ -455,12 +456,12 @@
 
     <section>
       <h2><span class="n">1</span><span>Workload sharpness sets the ceiling</span></h2>
-      <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of sharp, medium and flat positions, accepted length for three verifiers with 2 and 5 draft tokens, and speed-up">
-      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1. Sharp: top-1 ≥ 0.9; flat: &lt; 0.5. Speed-up: RS vs. no speculation.</p>
+      <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of tokens by target entropy, accepted length for three verifiers with 2 and 5 draft tokens, and speed-up">
+      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1. Target entropy: entropy of p at each generated token. Speed-up: RS vs. no speculation.</p>
       <ul>
-        <li><b>Code &amp; math are sharp:</b> HumanEval is 95% sharp, reaching τ = 5.45 of 6 (<span class="nw">k = 5</span>).</li>
-        <li><b>Knowledge, QA &amp; chat are flatter:</b> SimpleQA is 51% sharp, capping τ at 3.28 of 6.</li>
-        <li><b>Long drafts scale with sharpness:</b> <span class="nw">k = 2 → 5</span> lifts HumanEval <span class="nw">2.28× → 3.48×</span> vs. SimpleQA <span class="nw">1.88× → 2.03×</span>.</li>
+        <li><b>Code &amp; math are sharp:</b> 90% of HumanEval tokens are below 0.1 bits, reaching τ = 5.45 of 6 (<span class="nw">k = 5</span>).</li>
+        <li><b>Knowledge, QA &amp; chat are flatter:</b> only 34% of SimpleQA tokens are below 0.1 bits, capping τ at 3.28 of 6.</li>
+        <li><b>Long drafts scale with sharpness:</b> <span class="nw">k = 2 → 5</span> lifts HumanEval <span class="nw">2.3× → 3.5×</span> vs. SimpleQA <span class="nw">1.9× → 2.0×</span>.</li>
       </ul>
     </section>
   </div>
@@ -489,11 +490,13 @@
     </section>
 
     <section>
-      <h2><span class="n">4</span><span>Entropy cuts acceptance—half as fast with RS</span></h2>
-      <img class="fig" src="figs/entropy.svg" alt="First-draft acceptance against mean target entropy per scenario and temperature, for 2 and 5 draft tokens, with linear fits per verifier">
-      <p class="cap">34 of 40 (task × T<sub>t</sub>) cells; 6 divergent cells above 2 nats excluded from plot and fit.</p>
+      <h2><span class="n">4</span><span>Entropy cuts acceptance at every draft position</span></h2>
+      <img class="fig" src="figs/entropy.svg" alt="Conditional acceptance against target entropy in bits, one panel per draft position 1 to 5, one line per verifier">
+      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1, all 10 benchmarks; tokens above 4 bits (0.7%) left out.</p>
       <ul>
-        <li>Per nat of target entropy H(p), α<sub>1</sub> drops <b>0.34–0.38 with TO</b>, but only <b>0.19–0.23 with RS and Block</b>—in line with the entropy bounds of Li et al.</li>
+        <li><b>At 3–4 bits:</b> TO accepts <b>0.10–0.19</b>, RS and Block <b>0.27–0.51</b>.</li>
+        <li><b>Depth:</b> at 1–1.5 bits RS accepts 0.68 at position 1, but 0.48 at position 5.</li>
+        <li><b>One curve:</b> α<sub>1</sub> of each benchmark is within 0.08 of the pooled curve.</li>
       </ul>
     </section>
   </div>
@@ -503,9 +506,9 @@
     <section>
       <h2><span class="n">5</span><span>Logged p and q predict τ within 0.024</span></h2>
       <img class="fig" src="figs/predict.svg" alt="Prediction error of accepted length by draft length for the exact chain and the closed form, per verifier">
-      <p class="cap">1 point per (task × T<sub>t</sub>). Closed form: E[L] = Σ<sub>j</sub> Π<sub>i ≤ j</sub> α<sub>i</sub> (Li et al.). Exact chain: expectation over drafted tokens.</p>
+      <p class="cap">1 point per (task × T<sub>t</sub>). Closed form: the formula of Li et al., from the rates α<sub>i</sub>. Exact chain: expectation over drafted tokens.</p>
       <ul>
-        <li><b>Exact chain:</b> predicts measured τ within <b>0.024</b> across all 360 grid cells.</li>
+        <li><b>Exact chain:</b> predicts measured τ within <b>0.024</b> in every setting.</li>
         <li><b>Closed form:</b> within 0.03 for TO/RS, but under-predicts Block by up to <b>0.23</b> at k = 5 (joint verify is non-Markov).</li>
         <li><b>Step-to-step jitter:</b> token content drives <b>72–85%</b> of acceptance variance; random sampling adds only 15–28%.</li>
       </ul>
@@ -532,7 +535,7 @@
       </table>
       <p class="cap">Mean across all 10 benchmarks (T<sub>t</sub> &gt; 0, matched <span class="nw">T<sub>d</sub> = T<sub>t</sub>).</span></p>
       <ul>
-        <li>On identical drafts, Block accepts up to <b>3.9% more tokens</b> than RS at k = 5 (SimpleQA), yet decode speed stays within <span class="nw"><b>0.4 tok/s</b>.</span></li>
+        <li>On identical drafts, Block accepts up to <b>3.9% more tokens</b> than RS at k = 5 (SimpleQA), yet decode speed differs by <b>less than 0.5%</b>.</li>
       </ul>
     </section>
 
@@ -563,7 +566,7 @@
     <span>Z. Sun, U. Mendlovic, Y. Leviathan, et al. <i>Block Verification Accelerates Speculative Decoding.</i> arXiv:2403.10444. &nbsp;·&nbsp; Y. Leviathan, M. Kalman, Y. Matias. <i>Fast Inference from Transformers via Speculative Decoding.</i> ICML 2023.</span>
   </div>
   <div>
-    <b>Notation.</b> τ: tokens emitted per verify step (accepted drafts + 1). α<sub>i</sub>: conditional acceptance of draft slot i. p, q: target &amp; draft distributions. H(p): target entropy (nats).
+    <b>Notation.</b> τ: tokens accepted by the target per verify step (accepted drafts + 1). α<sub>i</sub>: conditional acceptance of draft slot i. p, q: target &amp; draft distributions. H(p): target entropy in bits.
   </div>
 </footer>
 

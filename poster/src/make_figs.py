@@ -25,7 +25,8 @@ def rd(name):
     return pd.read_csv(os.path.join(HERE, "data", name + ".csv"))
 
 
-A, SH, PB, SP = rd("accept_summary"), rd("shape"), rd("position_bucket"), rd("speed")
+A, PB, SP = rd("accept_summary"), rd("position_bucket"), rd("speed")
+ED, EA = rd("entropy_dist"), rd("entropy_accept")  # target entropy in bits, from export_entropy.py
 MAIN = A[A.seed == 0]
 BASE = {"to": "to-k2", "rs": "rs-k2-tdf", "block": "block-k2-tdf"}
 K5 = {"to": "to-k5", "rs": "rs-k5-tdf", "block": "block-k5-tdf"}
@@ -43,7 +44,8 @@ CRIMSON = "#a51c30"
 GOLD = "#f4be87"
 INK, INK2, MUTED, GRID, SURF = "#161b22", "#525a66", "#87909c", "#e6e8ec", "#ffffff"
 BAND = "#f5f7fa"
-BUCKET = {"flat": "#23354f", "medium": "#8596ae", "sharp": "#dce2ea"}
+# share of generated tokens by target entropy (bits): one navy hue, light = near-certain
+ENT = [("gt1%", "> 1", "#23354f"), ("0.1-1%", "0.1–1", "#8596ae"), ("lt0.1%", "< 0.1 bits", "#dce2ea")]
 # Deep navy-slate ramp for mean tau heatmap (harmonizes with crimson numeral & navy anchor)
 TAU_RAMP = LinearSegmentedColormap.from_list(
     "tau_navy", ["#edf2f8", "#c5d9ec", "#7da7d1", "#356fa8", "#184273", "#0d2545"]
@@ -52,7 +54,7 @@ K_RAMP = {2: "#93dcd2", 3: "#14a896", 5: "#095e54"}
 
 plt.rcParams.update({
     "font.family": "sans-serif",
-    "font.sans-serif": ["Helvetica Neue", "Lato", "Avenir Next", "DejaVu Sans"],
+    "font.sans-serif": ["Inter", "Helvetica Neue", "Lato", "Avenir Next", "DejaVu Sans"],
     "font.size": 15, "svg.fonttype": "path",
     "text.color": INK, "axes.labelcolor": INK2, "axes.labelsize": 14,
     "xtick.color": INK2, "ytick.color": INK2, "xtick.labelsize": 13.5, "ytick.labelsize": 13.5,
@@ -63,9 +65,9 @@ plt.rcParams.update({
     "savefig.transparent": True,
 })
 
-# scenario order: sharpest first (share of sharp positions at T_t = 1, target-only run)
-_sh1 = SH[(SH.src == "to-k2") & np.isclose(SH["T"], 1.0)].set_index("scenario")
-ORDER = list(_sh1["sharp%"].sort_values(ascending=False).index)
+# scenario order: lowest mean target entropy first (T_t = 1)
+_e1 = ED[np.isclose(ED["T"], 1.0)].set_index("scenario")
+ORDER = list(_e1["H_mean"].sort_values().index)
 CATEGORY = [("Code", ["humaneval", "livecodebench"]), ("Math", ["gsm8k", "math500", "aime"]),
             ("Knowledge", ["mmlu", "ceval"]), ("QA", ["financeqa", "simpleqa"]), ("Chat", ["mtbench"])]
 
@@ -95,26 +97,25 @@ def fig_scenarios():
                           top=0.825, bottom=0.12)
     ax = fig.add_subplot(gs[0])
     left = np.zeros(len(order))
-    for b in ("flat", "medium", "sharp"):
-        w = _sh1.loc[order, b + "%"].values
-        ax.barh(y, w, left=left, height=0.60, color=BUCKET[b], edgecolor=SURF, linewidth=1.5, zorder=2)
+    for c, _, color in ENT:
+        w = _e1.loc[order, c].values
+        ax.barh(y, w, left=left, height=0.60, color=color, edgecolor=SURF, linewidth=1.5, zorder=2)
         left += w
-    for i, s in zip(y, order):
-        val = _sh1.loc[s, "sharp%"]
-        ax.text(96, i, f"{val:.0f}%", ha="right", va="center", fontsize=12.5,
-                color=NAVY if val >= 85 else INK, weight="bold" if s in ("humaneval", "simpleqa") else "normal",
-                zorder=3)
+    for i, s in zip(y, order):  # label only the two extremes: share of near-certain tokens
+        if s in (ORDER[0], ORDER[-1]):
+            ax.text(96, i, f"{_e1.loc[s, 'lt0.1%']:.0f}%", ha="right", va="center", fontsize=12.5, color=INK,
+                    weight="bold", zorder=3)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100], ["0", "50", "100"])
     ax.get_xticklabels()[-1].set_ha("right")
     ax.set_yticks(y, [NAME[s] for s in order], color=INK, fontsize=13.5)
     ax.set_ylim(y[-1] + 0.52, -0.52)
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel("Share (%)", fontsize=13)
-    ax.legend(handles=[Patch(fc=BUCKET[b], ec="none", label=b) for b in ("flat", "medium", "sharp")],
+    ax.set_xlabel("% of tokens", fontsize=13)
+    ax.legend(handles=[Patch(fc=color, ec="none", label=lab) for _, lab, color in ENT],
               loc="lower right", bbox_to_anchor=(1.04, 1.0), ncol=3, fontsize=12, handlelength=0.8,
               columnspacing=0.45, handletextpad=0.3, borderaxespad=0.2)
-    ax.text(1, 1.13, "Position mix", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold", ha="right")
+    ax.text(1, 1.13, "Target entropy", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold", ha="right")
 
     taus, axes = {}, []
     for col, (k, tags, xlim, ticks) in enumerate(((2, BASE, (2.13, 3.04), [2.2, 2.6, 3.0]),
@@ -145,7 +146,7 @@ def fig_scenarios():
     fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=8.5, mfc=C[v], mec=SURF, mew=1.2, label=VSHORT[v])
                         for v in VERS], loc="lower center", bbox_to_anchor=(xc, p0.y1 + 0.003), ncol=3, fontsize=12.5,
                columnspacing=1.0, handletextpad=0.05, borderaxespad=0.2)
-    fig.text(xc, 0.015, "τ, tokens emitted / step", ha="center", va="bottom", fontsize=13.5, color=INK2)
+    fig.text(xc, 0.015, "τ, tokens accepted / step", ha="center", va="bottom", fontsize=13.5, color=INK2)
 
     ax3 = fig.add_subplot(gs[3], sharey=ax)
     sus = {k: SP[(SP.tag == tags["rs"]) & np.isclose(SP["T"], 1.0)].set_index("scenario").speedup
@@ -154,7 +155,7 @@ def fig_scenarios():
         ax3.text(x, 1.038, f"k = {k}", transform=ax3.transAxes, fontsize=12.5,
                  color=NAVY if k == 5 else INK2, weight="bold" if k == 5 else "normal", ha="center")
         for i, s in zip(y, order):
-            ax3.text(x, i, f"{su[s]:.2f}×", ha="center", va="center", fontsize=12.5,
+            ax3.text(x, i, f"{su[s]:.1f}×", ha="center", va="center", fontsize=12.5,
                      color=NAVY if k == 5 else INK2, weight="bold" if k == 5 else "normal",
                      transform=ax3.get_yaxis_transform(), zorder=3)
     ax3.set_xlim(0, 1)
@@ -300,53 +301,39 @@ def fig_buckets():
     return pooled, k2
 
 
-# ------------------------------------------------------------------ 4. entropy vs first-position acceptance
+# ------------------------------------------------------------------ 4. entropy vs acceptance at every position
 def fig_entropy():
-    fig = plt.figure(figsize=(6.8, 3.35))
-    gs = fig.add_gridspec(1, 2, wspace=0.08, left=0.105, right=0.985, top=0.90, bottom=0.195)
-
-    fits, ax0, xx = {}, None, np.array([0, 0.8])
-    for col, (k, tags) in enumerate(((2, BASE), (5, K5))):
-        m = MAIN[MAIN.tag.isin(tags.values())]
-        e = m.merge(SH[SH.src == "to-k2"][["scenario", "T", "H_mean"]], on=["scenario", "T"])
-        n_all = e.groupby("ver").size().iloc[0]
-        e = e[e.H_mean < 2]
+    """k = 5, T_t = T_d = 1: acceptance at draft position i against the target entropy (bits) at that position."""
+    e = EA[np.isclose(EA["T"], 1.0) & (EA.lo < 4)]
+    fig = plt.figure(figsize=(6.8, 3.2))
+    gs = fig.add_gridspec(1, 5, wspace=0.12, left=0.125, right=0.985, top=0.77, bottom=0.215)
+    ax0 = None
+    for col, i in enumerate(range(1, 6)):
         ax = fig.add_subplot(gs[col], sharey=ax0)
         ax0 = ax0 or ax
         for v in VERS:
-            d = e[e.ver == v]
-            b, a0 = np.polyfit(d.H_mean, d.a1, 1)
-            fits[(k, v)] = (b, a0, np.corrcoef(d.H_mean, d.a1)[0, 1], len(d))
-            ax.plot(xx, a0 + b * xx, color=C[v], lw=2.2, zorder=2, solid_capstyle="round")
-        for v in VERS:
-            d = e[e.ver == v]
-            if v == "block":
-                ax.scatter(d.H_mean, d.a1, s=56, facecolor="none", edgecolor=C[v], linewidth=1.7, zorder=4)
-            else:
-                ax.scatter(d.H_mean, d.a1, s=50, color=C[v], edgecolor=SURF, linewidth=1.1, zorder=3)
-        ax.set_xlim(0, 0.8)
-        ax.set_ylim(0.55, 1.0)
-        ax.set_xticks([0, 0.2, 0.4, 0.6], ["0", "0.2", "0.4", "0.6"])
-        ax.set_yticks([0.6, 0.7, 0.8, 0.9, 1.0])
+            d = e[(e.ver == v) & (e.pos == i)].sort_values("H")
+            ax.plot(d.H, d.acc, color=C[v], lw=2.3, marker="o", ms=5.2, mec=SURF, mew=0.9, zorder=3,
+                    solid_capstyle="round")
+        ax.set_xlim(-0.2, 3.75)
+        ax.set_xticks([0, 1, 2, 3])
+        ax.set_ylim(0, 1.0)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
         ax.grid(axis="y")
         if col:
             ax.tick_params(labelleft=False)
             ax.spines["left"].set_visible(False)
         else:
-            ax.set_ylabel("first-draft acceptance $α_1$")
-        ax.text(0, 1.035, f"k = {k}", transform=ax.transAxes, fontsize=14.5, color=NAVY, weight="bold")
-        h = [Line2D([], [], marker="o", ls="-", lw=2.2, color=C[v], ms=7.2, mfc="none" if v == "block" else C[v],
-                    mec=C[v] if v == "block" else SURF, mew=1.7 if v == "block" else 1.1,
-                    label=f"{VSHORT[v]}  {fits[(k, v)][0]:.2f}".replace("-", "−")) for v in VERS]
-        leg = ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.02, 0.02), fontsize=12.5, handlelength=1.4,
-                        title="slope per nat", title_fontsize=12, labelspacing=0.22, borderaxespad=0.35,
-                        frameon=True, facecolor="#f7f8fb", edgecolor="#dfe3eb", framealpha=0.94)
-        leg._legend_box.align = "left"
-        leg.get_title().set_color(INK2)
-    fig.text((0.105 + 0.985) / 2, 0.014, "mean target entropy H(p) of the cell, nats", ha="center", va="bottom",
-             fontsize=14, color=INK2)
+            ax.set_ylabel("conditional acceptance $α_i$")
+        ax.text(0, 1.04, f"Position {i}", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold")
+    fig.text((0.125 + 0.985) / 2, 0.014, "target entropy at draft position i, bits (k = 5)", ha="center",
+             va="bottom", fontsize=14, color=INK2)
+    h = [Line2D([], [], marker="o", ls="-", lw=2.4, color=C[v], ms=8, mfc=C[v], mec=SURF, mew=1.3, label=VNAME[v])
+         for v in VERS]
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.105, 1.0), ncol=3, fontsize=13.5, handlelength=1.5,
+               columnspacing=1.3)
     save(fig, "entropy")
-    return fits, n_all, e
+    return e.pivot_table(index=["ver", "pos"], columns="lo", values="acc"), e[e.pos == 1]
 
 
 # ------------------------------------------------------------------ 5. predicted vs actual accepted length
@@ -371,23 +358,16 @@ def fig_predict():
             dv = d[d.ver == v]
             ax.scatter(i + off[v] + rng.uniform(-0.07, 0.07, len(dv)), dv.e_paper, s=34, color=C[v],
                        edgecolor=SURF, linewidth=0.7, zorder=3)
-    worst = kk.loc[kk.e_paper.idxmin()]
-    ax.annotate(f"Block, k = 5, {NAME[worst.scenario]} at $T_t$ = {worst['T']:g}:\n"
-                f"closed form {abs(worst.e_paper):.2f} below measured",
-                xy=(2 + off["block"] - 0.03, worst.e_paper), xytext=(0.30, worst.e_paper + 0.03), fontsize=12.5,
-                color=INK, va="center",
-                bbox=dict(boxstyle="round,pad=0.32", fc="#f7f8fb", ec="#d7dce5", lw=0.9),
-                arrowprops=dict(arrowstyle="-|>", color=C["block"], lw=1.3, shrinkB=5))
     ax.set_xticks(range(3), [f"k = {k}" for k in ks], fontsize=14.5, color=NAVY, weight="bold")
     ax.set_xlim(-0.5, 2.5)
     ax.set_ylim(-0.255, 0.072)
     ax.set_yticks([-0.2, -0.1, 0], ["−0.2", "−0.1", "0"])
     ax.grid(axis="y")
     ax.set_ylabel("predicted τ − measured τ")
-    h = [Line2D([], [], marker="o", ls="", ms=6.5, mfc="#8d95a2", mec="none", label="exact chain (all)")] + [
-        Line2D([], [], marker="o", ls="", ms=8, mfc=C[v], mec=SURF, mew=0.8, label=f"Σ∏α, {VSHORT[v]}")
-        for v in VERS]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=4, fontsize=13, columnspacing=0.85,
+    h = [Line2D([], [], marker="o", ls="", ms=6.5, mfc="#8d95a2", mec="none", label="exact chain"),
+         Line2D([], [], ls="", label="closed form:")] + [
+        Line2D([], [], marker="o", ls="", ms=8, mfc=C[v], mec=SURF, mew=0.8, label=VSHORT[v]) for v in VERS]
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=5, fontsize=13, columnspacing=0.85,
               handletextpad=0.15)
     save(fig, "predict")
     return kk
@@ -438,9 +418,11 @@ if __name__ == "__main__":
     pooled, k2 = fig_buckets()
     print("k = 5\n", pooled.unstack("pos").round(3))
     print("k = 2\n", k2.unstack("pos").round(3))
-    fits, n_all, e = fig_entropy()
-    print({k: tuple(round(x, 3) for x in v) for k, v in fits.items()}, "cells total", n_all, "H max kept",
-          e.H_mean.max())
+    curve, p1 = fig_entropy()
+    print("acceptance by entropy bin (bits, lower edge), k = 5, T = 1\n", curve.round(3))
+    print("position 1, largest gap of one scenario to the pooled curve:",
+          p1.assign(gap=np.maximum(p1.scen_max - p1.acc, p1.acc - p1.scen_min)).groupby("ver").gap.max().round(3)
+          .to_dict())
     kk = fig_predict()
     print(kk.groupby(["ver", "k"])[["e_paper", "e_exact"]].agg(["min", "max"]).round(3))
     gain = fig_block_gain()
