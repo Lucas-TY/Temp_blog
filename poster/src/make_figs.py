@@ -76,9 +76,9 @@ def ver_handles(marker=True):
 # ------------------------------------------------------------------ 1. scenario shape -> tau -> speed-up
 def fig_scenarios():
     y = np.arange(len(ORDER))
-    fig = plt.figure(figsize=(6.8, 5.3))
+    fig = plt.figure(figsize=(6.8, 5.6))
     gs = fig.add_gridspec(1, 4, width_ratios=[0.92, 1.0, 1.0, 0.9], wspace=0.14, left=0.215, right=0.985,
-                          top=0.805, bottom=0.125)
+                          top=0.815, bottom=0.118)
     ax = fig.add_subplot(gs[0])
     left = np.zeros(len(ORDER))
     for b in ("flat", "medium", "sharp"):
@@ -86,7 +86,7 @@ def fig_scenarios():
         ax.barh(y, w, left=left, height=0.58, color=BUCKET[b], edgecolor=SURF, linewidth=2)
         left += w
     for i, s in enumerate(ORDER):
-        ax.text(96, i, f"{_sh1.loc[s, 'sharp%']:.0f}%", ha="right", va="center", fontsize=12.5, color=INK)
+        ax.text(96, i, f"{_sh1.loc[s, 'sharp%']:.0f}%", ha="right", va="center", fontsize=13, color=INK)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 50, 100], ["0", "50", "100"])
     ax.get_xticklabels()[-1].set_ha("right")
@@ -95,7 +95,7 @@ def fig_scenarios():
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("% of positions", fontsize=13.5)
     ax.legend(handles=[Patch(fc=BUCKET[b], ec="none", label=b) for b in ("flat", "medium", "sharp")],
-              loc="lower right", bbox_to_anchor=(1.04, 1.0), ncol=3, fontsize=12, handlelength=0.8,
+              loc="lower right", bbox_to_anchor=(1.04, 1.0), ncol=3, fontsize=12.5, handlelength=0.8,
               columnspacing=0.5, handletextpad=0.3, borderaxespad=0.2)
     ax.text(1, 1.125, "Position mix", transform=ax.transAxes, fontsize=14, color=INK, weight="bold", ha="right")
 
@@ -113,7 +113,7 @@ def fig_scenarios():
                       zorder=3)
         a.axvline(k + 1, color=MUTED, lw=1)
         a.text(k + 1 - (xlim[1] - xlim[0]) * 0.03, len(ORDER) - 0.62, f"max {k + 1}", ha="right", va="bottom",
-               fontsize=12, color=MUTED)
+               fontsize=13, color=INK2)
         a.set_xlim(*xlim)
         a.set_xticks(ticks)
         a.grid(axis="x")
@@ -126,7 +126,7 @@ def fig_scenarios():
     p0, p1 = axes[0].get_position(), axes[1].get_position()
     xc = (p0.x0 + p1.x1) / 2
     fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, mfc=C[v], mec=SURF, mew=1.2, label=VSHORT[v])
-                        for v in VERS], loc="lower center", bbox_to_anchor=(xc, p0.y1 + 0.002), ncol=3, fontsize=12,
+                        for v in VERS], loc="lower center", bbox_to_anchor=(xc, p0.y1 + 0.002), ncol=3, fontsize=13,
                columnspacing=1.0, handletextpad=0.05, borderaxespad=0.2)
     fig.text(xc, 0.012, "τ, tokens per verify step", ha="center", va="bottom", fontsize=15, color=INK2)
 
@@ -134,7 +134,7 @@ def fig_scenarios():
     sus = {k: SP[(SP.tag == tags["rs"]) & np.isclose(SP["T"], 1.0)].set_index("scenario").speedup
            for k, tags in ((2, BASE), (5, K5))}
     for (k, su), x in zip(sus.items(), (0.26, 0.76)):
-        ax3.text(x, 1.035, f"k = {k}", transform=ax3.transAxes, fontsize=12, color=INK2, ha="center")
+        ax3.text(x, 1.035, f"k = {k}", transform=ax3.transAxes, fontsize=13, color=INK2, ha="center")
         for i, s in enumerate(ORDER):
             ax3.text(x, i, f"{su[s]:.2f}×", ha="center", va="center", fontsize=13, color=INK,
                      transform=ax3.get_yaxis_transform())
@@ -170,7 +170,7 @@ def fig_temperature():
     for s in ax.spines.values():
         s.set_visible(False)
     ax.text(0, 1.14, "Mean τ over 10 scenarios", transform=ax.transAxes, fontsize=14, color=INK, weight="bold")
-    ax.text(0, 1.04, "RS, k = 2; outlined: $T_d = T_t$", transform=ax.transAxes, fontsize=12.5, color=INK2)
+    ax.text(0, 1.04, "RS, k = 2; outlined: $T_d = T_t$", transform=ax.transAxes, fontsize=13.5, color=INK2)
 
     ax2 = fig.add_axes([0.635, 0.165, 0.35, 0.62])
     d = MAIN[MAIN.tag.str.match(r"^rs-k2-td[\d.]+$") & np.isclose(MAIN["T"], 1.0)].pivot(
@@ -185,8 +185,8 @@ def fig_temperature():
         ax2.plot(temps, d.loc[s], color="#bfbeb8", lw=1.6, marker="o", ms=4.5, mec=SURF, mew=0.8, zorder=2)
     for s in (ORDER[0], ORDER[-1]):
         ax2.plot(temps, d.loc[s], color=INK, lw=2.2, marker="o", ms=7, mec=SURF, mew=1.2, zorder=3)
-    ax2.text(0.27, 0.004, NAME[ORDER[0]], fontsize=12.5, color=INK, va="bottom")
-    ax2.text(0.37, d.loc[ORDER[-1], 0.3] - 0.004, NAME[ORDER[-1]], fontsize=12.5, color=INK, va="center")
+    ax2.text(0.27, 0.004, NAME[ORDER[0]], fontsize=13.5, color=INK, va="bottom")
+    ax2.text(0.37, d.loc[ORDER[-1], 0.3] - 0.004, NAME[ORDER[-1]], fontsize=13.5, color=INK, va="center")
     ax2.set_xticks(temps, [f"{t:g}" for t in temps])
     ax2.set_xlim(0.22, 1.28)
     ax2.set_ylim(-0.15, 0.03)
@@ -195,7 +195,7 @@ def fig_temperature():
     ax2.set_xlabel("draft temperature $T_d$")
     ax2.text(-0.24, 1.14, "Δτ vs matched draft, $T_t$ = 1", transform=ax2.transAxes, fontsize=14, color=INK,
              weight="bold")
-    ax2.text(-0.24, 1.04, "one line per scenario; band = noise", transform=ax2.transAxes, fontsize=12.5,
+    ax2.text(-0.24, 1.04, "one line per scenario; band = noise", transform=ax2.transAxes, fontsize=13.5,
              color=INK2)
     save(fig, "temperature")
     return grid, d
@@ -208,7 +208,7 @@ def fig_buckets():
     wavg = lambda x: np.average(x.acc, weights=x.n)
     pooled = pb.groupby(["bucket", "ver", "pos"]).apply(wavg)
     k2 = PB[PB.tag.isin(BASE.values())].groupby(["bucket", "ver", "pos"]).apply(wavg)
-    fig = plt.figure(figsize=(6.8, 4.1))
+    fig = plt.figure(figsize=(6.8, 3.9))
     gs = fig.add_gridspec(1, 3, wspace=0.09, left=0.125, right=0.94, top=0.80, bottom=0.185)
     pos = np.arange(1, 6)
     ax0 = None
@@ -221,12 +221,12 @@ def fig_buckets():
             ax.plot(pos + 0.13 * (j - 1), val, color=C[v], lw=2.2, marker="o", ms=8, mec=SURF, mew=1.3, zorder=3,
                     solid_capstyle="round")
             if b == "flat":
-                ax.text(5.42, val[-1], f"{val[-1]:.2f}"[1:], ha="left", va="center", fontsize=12.5, color=INK)
+                ax.text(5.42, val[-1], f"{val[-1]:.2f}"[1:], ha="left", va="center", fontsize=14, color=INK)
         if b == "flat":
             ax.text(1.3, pooled[(b, "to", 1)] - 0.035, f"{pooled[(b, 'to', 1)]:.2f}"[1:], ha="left", va="center",
-                    fontsize=12.5, color=INK)
+                    fontsize=14, color=INK)
             ax.text(1.0, pooled[(b, "rs", 1)] + 0.05, f"{pooled[(b, 'rs', 1)]:.2f}"[1:], ha="center", va="bottom",
-                    fontsize=12.5, color=INK)
+                    fontsize=14, color=INK)
         ax.set_xlim(0.45, 5.55)
         ax.set_xticks(pos)
         ax.set_ylim(0, 1.0)
@@ -238,12 +238,12 @@ def fig_buckets():
         else:
             ax.set_ylabel("conditional acceptance $α_i$")
         ax.text(0, 1.035, lab, transform=ax.transAxes, fontsize=15, color=INK, weight="bold")
-        ax.text(1, 1.04, sub, transform=ax.transAxes, fontsize=12.5, color=INK2, ha="right")
+        ax.text(1, 1.04, sub, transform=ax.transAxes, fontsize=13, color=INK2, ha="right")
     fig.text((0.125 + 0.94) / 2, 0.012, "draft position i (k = 5)", ha="center", va="bottom", fontsize=15,
              color=INK2)
     h = [Line2D([], [], marker="o", ls="-", lw=2.2, color=C[v], ms=8, mfc=C[v], mec=SURF, mew=1.3, label=VNAME[v])
          for v in VERS]
-    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.105, 1.0), ncol=3, fontsize=13, handlelength=1.5,
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.105, 1.0), ncol=3, fontsize=14, handlelength=1.5,
                columnspacing=1.3)
     save(fig, "buckets")
     return pooled, k2
@@ -287,8 +287,8 @@ def fig_entropy():
         h = [Line2D([], [], marker="o", ls="-", lw=2, color=C[v], ms=8, mfc="none" if v == "block" else C[v],
                     mec=C[v] if v == "block" else SURF, mew=1.7 if v == "block" else 1.1,
                     label=f"{VSHORT[v]}  {fits[(k, v)][0]:.2f}".replace("-", "−")) for v in VERS]
-        leg = ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, 0.0), fontsize=13, handlelength=1.5,
-                        title="slope per nat", title_fontsize=12.5, labelspacing=0.25, borderaxespad=0.5)
+        leg = ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, 0.0), fontsize=14, handlelength=1.5,
+                        title="slope per nat", title_fontsize=13.5, labelspacing=0.25, borderaxespad=0.5)
         leg._legend_box.align = "left"
         leg.get_title().set_color(INK2)
     fig.text((0.105 + 0.985) / 2, 0.012, "mean target entropy H(p) of the cell, nats", ha="center", va="bottom",
@@ -319,7 +319,7 @@ def fig_predict():
     worst = kk.loc[kk.e_paper.idxmin()]
     ax.annotate(f"Block, k = 5, {NAME[worst.scenario]} at $T_t$ = {worst['T']:g}:\n"
                 f"formula {abs(worst.e_paper):.2f} below measured",
-                xy=(2 + off["block"] - 0.03, worst.e_paper), xytext=(0.62, worst.e_paper + 0.012), fontsize=13,
+                xy=(2 + off["block"] - 0.03, worst.e_paper), xytext=(0.5, worst.e_paper + 0.012), fontsize=14,
                 color=INK, va="center", arrowprops=dict(arrowstyle="-", color=MUTED, lw=1, shrinkB=5))
     ax.set_xticks(range(3), [f"k = {k}" for k in ks], fontsize=15, color=INK)
     ax.set_xlim(-0.5, 2.5)
@@ -330,7 +330,7 @@ def fig_predict():
     h = [Line2D([], [], marker="o", ls="", ms=6.5, mfc="#a9a8a2", mec="none", label="exact chain (all)")] + [
         Line2D([], [], marker="o", ls="", ms=8, mfc=C[v], mec=SURF, mew=0.8, label=f"Σ∏α, {VSHORT[v]}")
         for v in VERS]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=4, fontsize=13, columnspacing=0.9,
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=4, fontsize=14, columnspacing=0.8,
               handletextpad=0.15)
     save(fig, "predict")
     return kk
@@ -349,7 +349,7 @@ def fig_block_gain():
     for k in (2, 3, 5):
         ax.scatter(gain[k], y, s=105, color=K_RAMP[k], edgecolor=SURF, linewidth=1.5, zorder=3)
     for i, s in enumerate(ORDER):
-        ax.text(gain.loc[s, 5] + 0.12, i, f"{gain.loc[s, 5]:.1f}%", va="center", ha="left", fontsize=12.5,
+        ax.text(gain.loc[s, 5] + 0.12, i, f"{gain.loc[s, 5]:.1f}%", va="center", ha="left", fontsize=14,
                 color=INK)
     ax.set_yticks(y, [NAME[s] for s in ORDER], color=INK, fontsize=14)
     ax.set_ylim(len(ORDER) - 0.45, -0.55)
@@ -360,7 +360,7 @@ def fig_block_gain():
     ax.set_xlabel("extra accepted draft tokens, Block vs RS on identical drafts")
     h = [Line2D([], [], marker="o", ls="", ms=10, mfc=K_RAMP[k], mec=SURF, mew=1.5, label=f"k = {k}")
          for k in (2, 3, 5)]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=13.5)
+    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=14.5)
     save(fig, "block_gain")
     return gain
 

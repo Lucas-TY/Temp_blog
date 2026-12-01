@@ -6,87 +6,103 @@
 <style>
   @page { size: 24in 36in; margin: 0; }
   :root {
-    --paper: #f1efe9; --panel: #ffffff; --ink: #1c1c1a; --ink2: #52514e; --muted: #8a8983; --rule: #dedcd5;
-    --navy: #12233b; --navy2: #1d3557; --accent: #a51c30;
+    --paper: #ffffff; --ink: #1c1c1a; --ink2: #4d4c49; --muted: #8a8983; --rule: #d9d7d0;
+    --navy: #12233b; --crimson: #a51c30; --on-navy: #c9d3e3; --warm: #f0b7a0;
     --to: #2a78d6; --rs: #eb6834; --block: #1baf7a;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
     width: 24in; height: 36in; overflow: hidden; background: var(--paper); color: var(--ink);
-    font-family: "Lato", sans-serif; font-size: 18pt; line-height: 1.32;
+    font-family: "Lato", sans-serif; font-size: 20pt; line-height: 1.3;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-  .poster { width: 24in; height: 36in; display: flex; flex-direction: column; }
+  /* 1.5 in of empty paper on every edge */
+  .poster { width: 24in; height: 36in; padding: 1.5in; display: flex; flex-direction: column; }
   sub { font-size: 0.72em; line-height: 0; }
   b, strong { font-weight: 900; }
+  .nw { white-space: nowrap; }
   .v { display: inline-block; width: 0.62em; height: 0.62em; border-radius: 50%; margin-right: 0.28em; }
   .v.to { background: var(--to); } .v.rs { background: var(--rs); } .v.block { background: var(--block); }
 
   /* header */
-  header { background: var(--navy); color: #fff; padding: 0.6in 0.7in 0.46in; position: relative; }
-  h1 { margin: 0; font-size: 88pt; font-weight: 900; line-height: 1.0; letter-spacing: -0.012em; }
-  .sub { margin-top: 0.22in; font-size: 28pt; line-height: 1.22; color: #c7d2e2; max-width: 20.5in; }
-  .by { margin-top: 0.3in; font-size: 24pt; display: flex; align-items: baseline; gap: 0.5in; }
-  .by .name { font-weight: 900; font-size: 27pt; }
-  .by .aff { color: #c7d2e2; }
-  .key { margin-left: auto; display: flex; gap: 0.38in; font-size: 20pt; color: #e6ebf3; }
-  .key .v { width: 0.72em; height: 0.72em; border: 2px solid #fff; }
+  header { position: relative; }
+  header::before { content: ""; display: block; width: 2.3in; height: 0.14in; background: var(--crimson); margin-bottom: 0.4in; }
+  h1 { margin: 0; font-size: 90pt; font-weight: 900; line-height: 0.99; letter-spacing: -0.016em; color: var(--navy); }
+  .sub { margin-top: 0.26in; font-size: 26pt; font-weight: 300; line-height: 1.22; color: var(--ink); white-space: nowrap; }
+  .by { margin-top: 0.32in; font-size: 23pt; display: flex; align-items: baseline; gap: 0.45in; }
+  .by .name { font-weight: 900; font-size: 26pt; color: var(--navy); }
+  .by .aff { color: var(--ink2); }
+  .key { margin-left: auto; display: flex; gap: 0.4in; font-size: 20pt; color: var(--ink); }
+  .logo { position: absolute; right: 0; top: 0; height: 1.3in; width: auto; }
 
-  /* headline numbers */
-  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3in; padding: 0.33in 0.55in 0; }
-  .tile { background: var(--panel); border-radius: 0.11in; padding: 0.2in 0.28in 0.22in; border-top: 0.09in solid var(--navy); }
-  .tile .num { font-size: 48pt; font-weight: 900; line-height: 1.05; color: var(--navy); letter-spacing: -0.01em; white-space: nowrap; }
-  .tile .lab { margin-top: 0.08in; font-size: 16pt; line-height: 1.27; color: var(--ink2); }
-  .tile .lab b { color: var(--ink); }
+  /* main findings */
+  .findings { margin-top: 0.5in; background: var(--navy); color: #fff; border-radius: 0.14in; padding: 0.3in 0.5in 0.36in; }
+  .eyebrow { font-size: 15pt; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; color: var(--warm); margin-bottom: 0.16in; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tile { padding: 0 0.4in; border-left: 1.5px solid rgba(255, 255, 255, 0.24); }
+  .tile:first-child { padding-left: 0; border-left: 0; }
+  .tile:last-child { padding-right: 0; }
+  .tile .num { font-size: 54pt; font-weight: 900; line-height: 1.04; letter-spacing: -0.012em; white-space: nowrap; }
+  .tile .lab { margin-top: 0.1in; font-size: 18pt; line-height: 1.27; color: var(--on-navy); }
+  .tile .lab b { color: #fff; }
 
-  /* body */
-  main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 0.33in; padding: 0.33in 0.55in 0.28in; }
-  .col { display: flex; flex-direction: column; gap: 0.3in; min-height: 0; justify-content: space-between; }
-  section { background: var(--panel); border-radius: 0.11in; padding: 0.27in 0.33in 0.27in; }
-  h2 { margin: 0 0 0.12in; font-size: 26pt; font-weight: 900; line-height: 1.14; display: flex; gap: 0.2in; align-items: flex-start; letter-spacing: -0.005em; }
-  h2 .n { flex: 0 0 auto; width: 0.56in; height: 0.56in; border-radius: 50%; background: var(--navy); color: #fff; font-size: 23pt; display: flex; align-items: center; justify-content: center; margin-top: -0.02in; }
-  h2.plain { display: block; }
+  /* body: three columns separated by empty paper, sections opened by a rule */
+  main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); column-gap: 0.6in; padding: 0.55in 0 0.45in; }
+  .col { display: flex; flex-direction: column; gap: 0.4in; min-height: 0; justify-content: space-between; }
+  section { border-top: 3px solid var(--navy); padding-top: 0.2in; }
+  h2 { margin: 0 0 0.16in; font-size: 36pt; font-weight: 900; line-height: 1.08; letter-spacing: -0.012em; color: var(--navy); display: flex; gap: 0.2in; align-items: flex-start; }
+  h2 .n { flex: 0 0 auto; min-width: 0.5in; font-size: 68pt; font-weight: 300; line-height: 0.84; letter-spacing: -0.03em; color: var(--crimson); }
   p { margin: 0 0 0.12in; }
   ul { margin: 0.06in 0 0; padding-left: 0.3in; }
-  li { margin: 0 0 0.075in; padding-left: 0.04in; }
-  li::marker { color: var(--accent); }
+  li { margin: 0 0 0.09in; padding-left: 0.04in; }
+  li::marker { color: var(--crimson); }
   li:last-child { margin-bottom: 0; }
-  img.fig { display: block; width: 100%; height: auto; margin: 0.08in 0 0.08in; }
-  .cap { font-size: 14pt; line-height: 1.28; color: var(--ink2); margin: 0 0 0.1in; }
-  .q { margin: 0.1in 0 0; padding: 0; list-style: none; counter-reset: q; }
-  .q li { counter-increment: q; padding-left: 0.52in; position: relative; margin-bottom: 0.1in; }
-  .q li::before { content: "Q" counter(q); position: absolute; left: 0; top: 0; font-weight: 900; color: var(--accent); }
+  img.fig { display: block; width: 100%; height: auto; margin: 0.06in 0 0.08in; }
+  .cap { font-size: 15.5pt; line-height: 1.28; color: var(--ink2); margin: 0 0 0.1in; }
 
-  table { border-collapse: collapse; width: 100%; font-size: 16pt; line-height: 1.25; margin: 0.14in 0 0.06in; }
-  th { text-align: left; font-weight: 700; color: var(--ink2); font-size: 14pt; padding: 0 0.1in 0.07in 0; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
+  .q { margin: 0.16in 0 0; padding: 0; list-style: none; counter-reset: q; }
+  .q li { counter-increment: q; padding-left: 0.6in; position: relative; margin-bottom: 0.12in; }
+  .q li::before { content: "Q" counter(q); position: absolute; left: 0; top: 0; font-weight: 900; color: var(--crimson); }
+  .go { white-space: nowrap; font-weight: 900; color: var(--crimson); }
+
+  dl.spec { display: grid; grid-template-columns: 1.3in 1fr; row-gap: 0.11in; margin: 0; }
+  dl.spec dt { font-weight: 900; color: var(--navy); }
+  dl.spec dd { margin: 0; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 17pt; line-height: 1.25; margin: 0.2in 0 0.08in; }
+  th { text-align: left; font-weight: 700; color: var(--ink2); font-size: 15pt; padding: 0 0.1in 0.07in 0; border-bottom: 1.5px solid var(--ink); vertical-align: bottom; }
   td { padding: 0.09in 0.1in 0.09in 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
   tr:last-child td { border-bottom: 0; }
   td.num, th.num { text-align: right; padding-right: 0.16in; font-variant-numeric: tabular-nums; }
   td.vn { font-weight: 900; white-space: nowrap; }
-  .math { font-style: normal; white-space: nowrap; }
+  .math { white-space: nowrap; }
 
-  .note { background: #f6f4ef; border-left: 0.08in solid var(--accent); }
-  .dark { background: var(--navy); color: #fff; }
-  .dark h2 { color: #fff; }
-  .dark li::marker { color: #f0b7a0; }
-  .dark ol { margin: 0.04in 0 0; padding-left: 0.42in; }
-  .dark ol li { margin-bottom: 0.13in; padding-left: 0.06in; }
-  .dark ol li::marker { font-weight: 900; color: #f0b7a0; }
+  .dark { border-top: 0; background: var(--navy); color: #fff; border-radius: 0.14in; padding: 0.36in 0.44in 0.4in; }
+  .dark h2 { color: #fff; margin-bottom: 0.2in; }
+  .dark ol { margin: 0; padding-left: 0.42in; }
+  .dark ol li { margin-bottom: 0.14in; padding-left: 0.06in; color: var(--on-navy); }
+  .dark ol li:last-child { margin-bottom: 0; }
+  .dark ol li::marker { font-weight: 900; color: var(--warm); }
   .dark b { color: #fff; }
 
-  footer { padding: 0 0.6in 0.34in; display: grid; grid-template-columns: 2.05fr 1fr; gap: 0.5in; font-size: 12.8pt; line-height: 1.34; color: var(--ink2); }
+  footer { border-top: 1.5px solid var(--rule); padding-top: 0.24in; display: grid; grid-template-columns: 2.2fr 1fr auto; gap: 0.5in; font-size: 14pt; line-height: 1.34; color: var(--ink2); }
   footer b { color: var(--ink); }
-  footer .refs span { display: block; margin-bottom: 0.03in; }
+  footer .refs span { display: block; margin-bottom: 0.04in; }
+  .qr { display: flex; gap: 0.2in; align-items: center; }
+  .qr img { width: 1.22in; height: 1.22in; display: block; }
+  .qr div { max-width: 2.1in; }
 </style>
 </head>
 <body>
 <div class="poster">
 
 <header>
+  <!-- official Harvard SEAS logo: save the PNG from the SEAS brand-assets site as assets/seas-logo.png; hidden while the file is absent -->
+  <img class="logo" src="assets/seas-logo.png" alt="" onerror="this.remove()">
   <h1>What Decides Acceptance in<br>Speculative Decoding?</h1>
-  <div class="sub">Draft vs. target temperature, flat vs. sharp token distributions, and three verification rules,
-    measured scenario by scenario on Qwen3.8-27B with its built-in multi-token-prediction (MTP) head</div>
+  <div class="sub">Temperature, distribution shape and verification rule, measured in 10 scenarios on Qwen3.8-27B
+    with its MTP draft head</div>
   <div class="by">
     <span class="name">Tianyu Wu</span>
     <span class="aff">Harvard University &nbsp;·&nbsp; CS 2680 final project, Fall 2026</span>
@@ -98,73 +114,64 @@
   </div>
 </header>
 
-<div class="tiles">
-  <div class="tile"><div class="num">1.5–3.5×</div>
-    <div class="lab"><b>faster decoding</b> in all 10 scenarios at <span style="white-space:nowrap">T<sub>t</sub> ≤ 1</span>: 1.5–2.3× with 2 draft tokens, 1.7–3.5× with 5</div></div>
-  <div class="tile"><div class="num">T<sub>d</sub> = T<sub>t</sub></div>
-    <div class="lab"><b>is the best draft temperature.</b> No other setting beats it by more than 0.03 τ, the size of run-to-run noise</div></div>
-  <div class="tile"><div class="num">0.09 → 0.62</div>
-    <div class="lab"><b>first-draft acceptance at flat positions,</b> target-only → rejection sampling. Sharp: 0.94 either way</div></div>
-  <div class="tile"><div class="num">≤ 0.024</div>
-    <div class="lab"><b>error of predicting accepted length</b> from logged p and q, in every scenario, temperature and draft length</div></div>
-  <div class="tile"><div class="num">72–85%</div>
-    <div class="lab"><b>of the step-to-step variance</b> in accepted length comes from the tokens, not from the acceptance coin</div></div>
+<div class="findings">
+  <div class="eyebrow">Main findings</div>
+  <div class="tiles">
+    <div class="tile"><div class="num">1.5–3.5×</div>
+      <div class="lab"><b>faster decoding</b> in all 10 scenarios at <span class="nw">T<sub>t</sub> ≤ 1</span>:
+        <span class="nw">1.5–2.3×</span> with 2 draft tokens, <span class="nw">1.7–3.5×</span> with 5</div></div>
+    <div class="tile"><div class="num">T<sub>d</sub> = T<sub>t</sub></div>
+      <div class="lab"><b>is the best draft temperature.</b> No other setting gains more than 0.03 τ,
+        the size of run-to-run noise</div></div>
+    <div class="tile"><div class="num">0.09 → 0.62</div>
+      <div class="lab"><b>first-draft acceptance at flat positions,</b> target-only → rejection sampling</div></div>
+    <div class="tile"><div class="num">≤ 0.024</div>
+      <div class="lab"><b>error when predicting accepted length</b> from the logged p and q, in every scenario
+        and temperature</div></div>
+  </div>
 </div>
 
 <main>
   <!-- ============================== column 1 -->
   <div class="col">
     <section>
-      <h2 class="plain">Why acceptance?</h2>
-      <p>Speculative decoding lets a cheap draft propose k tokens that the target model verifies in one pass.
-        The speed-up is set by <b>τ, the tokens emitted per verify step</b>, and τ depends on how closely the
-        draft distribution q tracks the target p. That match moves with the task, the temperature and
-        the verification rule.</p>
+      <h2>Objective</h2>
+      <p>A cheap draft proposes k tokens and the target model checks them in one pass. The speed-up follows
+        <b>τ, the tokens emitted per verify step.</b> We measure what moves τ:</p>
       <ol class="q">
-        <li>How do draft temperature T<sub>d</sub> and target temperature T<sub>t</sub> interact?</li>
-        <li>Where are drafts rejected: at flat or at sharp positions?</li>
-        <li>What do rejection sampling and block verification add to the default verifier?</li>
-        <li>Can τ be predicted from p and q alone, and how much does it jitter?</li>
+        <li>Which draft temperature T<sub>d</sub> suits a target temperature T<sub>t</sub>? <span class="go">→ 2</span></li>
+        <li>Are drafts rejected at flat or at sharp positions? <span class="go">→ 1, 3</span></li>
+        <li>What do rejection sampling and block verification add? <span class="go">→ 3, 4, 6</span></li>
+        <li>Can τ be predicted from p and q alone? <span class="go">→ 5</span></li>
       </ol>
     </section>
 
     <section>
-      <h2 class="plain">Setup</h2>
-      <ul>
-        <li><b>Model:</b> nvidia/Qwen3.8-27B-NVFP4. Its one-layer MTP head drafts k = 2, 3 or 5 tokens
-          autoregressively.</li>
-        <li><b>Serving:</b> SGLang v0.5.20 with our patch, one 32 GB RTX PRO 4500 per configuration.</li>
-        <li><b>Scenarios:</b> the 10 SpecForge benchmarks, 80 prompts each (AIME 30), thinking off,
-          up to 1024 new tokens.</li>
-        <li><b>Sampling:</b> pure temperature, T<sub>t</sub> ∈ {0.3, 0.6, 1.0, 1.2}. The draft temperature
-          T<sub>d</sub> follows T<sub>t</sub> or is fixed to one of the four values.</li>
-        <li><b>Grid:</b> 27 server configurations × 10 scenarios, plus 3 extra seeds. Every experiment is
-          run in every scenario.</li>
-        <li><b>Log:</b> 13.6 M verify steps, each with p(x), q(x), Σ min(p, q), p(argmax q) and the target
-          entropy at every draft position.</li>
-      </ul>
+      <h2>Methods</h2>
+      <dl class="spec">
+        <dt>Model</dt><dd>Qwen3.8-27B. Its one-layer MTP head drafts k = 2, 3 or 5 tokens.</dd>
+        <dt>Tasks</dt><dd>10 benchmarks: code, math, multiple-choice knowledge, open QA and chat.</dd>
+        <dt>Sampling</dt><dd>T<sub>t</sub> ∈ {0.3, 0.6, 1.0, 1.2}; T<sub>d</sub> = T<sub>t</sub>, and at k = 2
+          every T<sub>d</sub> × T<sub>t</sub> pair.</dd>
+      </dl>
       <table>
-        <tr><th>Verifier</th><th>Draft token</th><th>Accept x<sub>i</sub> when</th><th>Per-token rate α<sub>i</sub></th></tr>
+        <tr><th>Verifier</th><th>Draft token</th><th>Accept x when</th><th>Rate α<sub>i</sub></th></tr>
         <tr><td class="vn"><i class="v to"></i>TO</td><td>argmax q</td><td class="math">u ≤ p(x)</td><td class="math">p(argmax q)</td></tr>
         <tr><td class="vn"><i class="v rs"></i>RS</td><td>x ~ q</td><td class="math">u ≤ p(x) / q(x)</td><td class="math">Σ min(p, q)</td></tr>
-        <tr><td class="vn"><i class="v block"></i>Block</td><td>x ~ q</td><td>joint test over the block, longest prefix kept</td><td>≥ RS</td></tr>
+        <tr><td class="vn"><i class="v block"></i>Block</td><td>x ~ q</td><td>joint test, longest prefix kept</td><td>≥ RS</td></tr>
       </table>
-      <p class="cap" style="margin-bottom:0">u is a uniform coin. TO is the SGLang default; block verification (Sun et al.)
-        is ported from SGLang 0.5.23. Task accuracy stays within sampling noise of no speculation for all three.</p>
+      <p class="cap" style="margin-bottom:0">u: uniform coin. p, q: target and draft next-token distributions.</p>
     </section>
 
     <section>
-      <h2><span class="n">1</span><span>The scenario's distribution shape sets the ceiling</span></h2>
+      <h2><span class="n">1</span><span>Task shape sets the ceiling</span></h2>
       <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of sharp, medium and flat positions, accepted length for three verifiers with 2 and with 5 draft tokens, and speed-up">
-      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1; k draft tokens, so τ is at most k + 1. A position is sharp if the
-        target top-1 probability is ≥ 0.9, flat if it is &lt; 0.5. Speed-up: tokens per second with RS against no speculation.</p>
+      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1. Sharp: target top-1 probability ≥ 0.9; flat: &lt; 0.5.
+        τ is at most k + 1. Speed-up: RS against no speculation.</p>
       <ul>
-        <li><b>Code and math are sharp.</b> HumanEval: 95% sharp; RS reaches τ = 2.94 of 3 (k = 2)
-          and 5.45 of 6 (k = 5).</li>
-        <li><b>Open-ended QA and chat are flat.</b> SimpleQA: 51% sharp, τ = 2.42 of 3 and 3.28 of 6.</li>
-        <li><b>Longer drafts pay off on sharp text.</b> k = 2 → 5: HumanEval 2.3× → 3.5×,
-          SimpleQA 1.9× → 2.0×.</li>
-        <li>Verifiers separate as text gets flatter and drafts longer.</li>
+        <li><b>Code and math are sharp.</b> HumanEval: 95% sharp, τ = 5.45 of 6.</li>
+        <li><b>QA and chat are flat.</b> SimpleQA: 51% sharp, τ = 3.28 of 6.</li>
+        <li><b>Long drafts pay off on sharp text:</b> k = 2 → 5 lifts HumanEval 2.3× → 3.5×, SimpleQA 1.9× → 2.0×.</li>
       </ul>
     </section>
   </div>
@@ -172,43 +179,35 @@
   <!-- ============================== column 2 -->
   <div class="col">
     <section>
-      <h2><span class="n">2</span><span>Match the draft temperature to the target temperature</span></h2>
+      <h2><span class="n">2</span><span>Match draft and target temperature</span></h2>
       <img class="fig" src="figs/temperature.svg" alt="Heatmap of accepted length over draft and target temperature, and per-scenario loss against the matched draft">
       <ul>
-        <li><b>The diagonal wins every row.</b> Per scenario, the best off-diagonal T<sub>d</sub> is within
-          ±0.03 τ of the matched one, the same size as two runs of an identical setting.</li>
-        <li><b>A draft sharper than its target costs most:</b> T<sub>t</sub> = 1.2 with T<sub>d</sub> = 0.3
-          drops mean τ from 2.56 to 2.14 (SimpleQA: 2.22 to 1.37).</li>
-        <li><b>A flatter draft costs less:</b> T<sub>t</sub> = 0.3 with T<sub>d</sub> = 1.2 gives 2.68 to 2.57.</li>
-        <li>The loss sits at flat positions. At T<sub>t</sub> = 1, raising T<sub>d</sub> from 0.3 to 1.0 lifts
-          flat-position α<sub>1</sub> from 0.38 to 0.59; sharp positions stay at 0.97.</li>
+        <li><b>The diagonal wins.</b> No other T<sub>d</sub> beats T<sub>d</sub> = T<sub>t</sub> by more than
+          0.03 τ, the run-to-run noise.</li>
+        <li><b>A draft sharper than its target costs most:</b> mean τ falls 2.56 → 2.14 at
+          <span class="nw">T<sub>t</sub> = 1.2,</span> <span class="nw">T<sub>d</sub> = 0.3.</span></li>
       </ul>
-      <p class="cap" style="margin:0.1in 0 0">The T<sub>d</sub> × T<sub>t</sub> grid was run at k = 2 only;
-        k = 3 and k = 5 use T<sub>d</sub> = T<sub>t</sub>.</p>
     </section>
 
     <section>
-      <h2><span class="n">3</span><span>Verifiers differ only where the target is flat</span></h2>
+      <h2><span class="n">3</span><span>Verifiers differ only on flat text</span></h2>
       <img class="fig" src="figs/buckets.svg" alt="Conditional acceptance at draft positions 1 to 5 by sharpness bucket and verifier">
-      <p class="cap">k = 5, T<sub>d</sub> = T<sub>t</sub>, pooled over the 10 scenarios and four target temperatures.
-        α<sub>i</sub> counts only steps that reach position i.</p>
+      <p class="cap">k = 5, pooled over scenarios and temperatures. α<sub>i</sub>: acceptance at draft position i
+        once the earlier positions are accepted.</p>
       <ul>
-        <li><b>Sharp positions:</b> every verifier accepts 0.88–0.95 of drafts, at all five positions.</li>
-        <li><b>Flat positions:</b> an argmax draft is accepted 9% of the time at position 1 and 22% later;
-          a sampled draft 62%.</li>
-        <li><b>Block</b> pulls away from RS with depth: 0.57 vs 0.54 at position 2, 0.55 vs 0.45 at position 5.</li>
-        <li>Same pattern at k = 2 (flat α<sub>1</sub>: 0.09, 0.63, 0.64).</li>
+        <li><b>Sharp:</b> every verifier accepts 0.88–0.95 at all five positions.</li>
+        <li><b>Flat:</b> an argmax draft is accepted 9% of the time at position 1, a sampled draft 62%.</li>
+        <li><b>Block</b> holds 0.55 at position 5; RS falls to 0.45.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">4</span><span>Acceptance falls linearly with target entropy, half as fast with RS</span></h2>
+      <h2><span class="n">4</span><span>Acceptance falls linearly with entropy</span></h2>
       <img class="fig" src="figs/entropy.svg" alt="First-draft acceptance against mean target entropy per scenario and temperature, for 2 and 5 draft tokens, with linear fits per verifier">
-      <p class="cap">One point per scenario × T<sub>t</sub> (T<sub>d</sub> = T<sub>t</sub>). 34 of 40 cells;
-        the 6 cells with H &gt; 2 nats, all at T<sub>t</sub> = 1.2 where generation diverges, are left out of plot and fit.</p>
+      <p class="cap">One point per scenario × T<sub>t</sub> (6 cells above 2 nats left out).</p>
       <ul>
-        <li>Per nat of target entropy, α<sub>1</sub> drops 0.34 (k = 2) to 0.38 (k = 5) with TO, but only
-          0.19–0.23 with RS and Block, in line with the entropy bounds of Li et al. (Prop. 1–2).</li>
+        <li>Per nat of target entropy, α<sub>1</sub> drops <b>0.34–0.38 with TO</b> but only
+          <b>0.19–0.23 with RS and Block,</b> in line with the entropy bounds of Li et al.</li>
       </ul>
     </section>
   </div>
@@ -216,21 +215,18 @@
   <!-- ============================== column 3 -->
   <div class="col">
     <section>
-      <h2><span class="n">5</span><span>Accepted length is predictable from p and q</span></h2>
+      <h2><span class="n">5</span><span>Accepted length is predictable</span></h2>
       <img class="fig" src="figs/predict.svg" alt="Prediction error of accepted length by draft length for the exact chain and the closed form, per verifier">
-      <p class="cap">One point per scenario × T<sub>t</sub>. Closed form (Li et al., Eq. 12):
-        E[L] = Σ<sub>j</sub> Π<sub>i ≤ j</sub> α<sub>i</sub>. Exact chain: expectation given the tokens actually drafted.</p>
+      <p class="cap">One point per scenario × T<sub>t</sub>. Closed form (Li et al.):
+        E[L] = Σ<sub>j</sub> Π<sub>i ≤ j</sub> α<sub>i</sub>. Exact chain: expectation given the drafted tokens.</p>
       <ul>
         <li><b>Exact chain:</b> within 0.024 of measured τ in all 360 cells.</li>
-        <li><b>Closed form:</b> within 0.03 for TO and RS. It under-predicts Block, by up to 0.23 at k = 5,
-          because block acceptance is not a per-token chain.</li>
-        <li><b>Jitter:</b> tokens explain 72–85% of step-level Var(L), the acceptance coin 15–28%. Across 4 seeds
-          the standard deviation of τ is 0.007 (median), 0.021 at most.</li>
+        <li><b>Closed form:</b> within 0.03 for TO and RS; it under-predicts Block by up to 0.23 at k = 5.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">6</span><span>Block verification helps with long drafts on flat text, but not speed</span></h2>
+      <h2><span class="n">6</span><span>Block verification: more tokens, same speed</span></h2>
       <img class="fig" src="figs/block_gain.svg" alt="Extra accepted draft tokens of block verification over rejection sampling on identical drafts, per scenario and draft length">
       <table>
         <tr><th>Decode speed, tokens/s</th><th class="num">no spec.</th><th class="num"><i class="v to"></i>TO</th><th class="num"><i class="v rs"></i>RS</th><th class="num"><i class="v block"></i>Block</th></tr>
@@ -238,30 +234,21 @@
         <tr><td>k = 3</td><td class="num">36.1</td><td class="num">82.0</td><td class="num">85.3</td><td class="num">85.7</td></tr>
         <tr><td>k = 5</td><td class="num">36.1</td><td class="num">89.1</td><td class="num">93.5</td><td class="num">93.2</td></tr>
       </table>
-      <p class="cap">Batch size 1, mean over scenarios and T<sub>t</sub> &gt; 0, T<sub>d</sub> = T<sub>t</sub>.</p>
       <ul>
-        <li>On identical drafts Block accepts 0.02–0.9% more tokens than RS at k = 2 and up to 3.9% at k = 5.</li>
-        <li>Decode speed of Block and RS stays within 0.4 tokens/s at every k.</li>
+        <li>On identical drafts Block accepts up to <b>3.9% more tokens</b> than RS at k = 5, yet decode speed
+          stays within 0.4 tokens/s.</li>
       </ul>
     </section>
 
-    <section class="note">
-      <h2 class="plain">Engine bug found on the way</h2>
-      <p style="margin-bottom:0">In SGLang's RS path the q buffer of the draft CUDA graph is overwritten before
-        verification reads it: <b>3.8% of verify steps</b> were judged against a q that was not a valid
-        distribution. Cloning q right after graph replay brings this to zero. All results here use the fix.</p>
-    </section>
-
     <section class="dark">
-      <h2 class="plain">Takeaways for serving</h2>
+      <h2>Conclusions for serving</h2>
       <ol>
         <li><b>Keep T<sub>d</sub> = T<sub>t</sub>.</b> Never run a draft sharper than its target.</li>
-        <li><b>Use rejection sampling for flat workloads</b> (chat, open QA, T<sub>t</sub> ≥ 1). For code and
-          math at low temperature the default verifier accepts just as much.</li>
-        <li><b>Block verification is safe but small:</b> worth it only for long drafts on flat text.</li>
-        <li><b>Draft long:</b> k = 5 is fastest in every scenario.</li>
+        <li><b>Use rejection sampling on flat workloads</b> (chat, open QA, T<sub>t</sub> ≥ 1). On code and math
+          the default verifier accepts as much.</li>
+        <li><b>Draft long:</b> k = 5 is fastest in every scenario at <span class="nw">T<sub>t</sub> ≤ 1.</span></li>
+        <li><b>Block verification</b> pays only for long drafts on flat text.</li>
         <li><b>Estimate τ offline</b> from logged p and q before changing k, temperature or verifier.</li>
-        <li><b>Throughput jitter is in the content,</b> not the sampler.</li>
       </ol>
     </section>
   </div>
@@ -269,20 +256,24 @@
 
 <footer>
   <div class="refs">
-    <span><b>References.</b> Y. Li, H. Jiang, et al. Breaking Entropy Bounds: Accelerating RL Training via MTP with Rejection Sampling. arXiv:2606.12370, 2026.</span>
-    <span>Z. Sun, U. Mendlovic, Y. Leviathan, A. Aharoni, A. Beirami, J. H. Ro, A. T. Suresh. Block Verification Accelerates Speculative Decoding. arXiv:2403.10444, 2024.</span>
+    <span><b>References.</b> Y. Li, H. Jiang, et al. Breaking Entropy Bounds: Accelerating RL Training via MTP with Rejection Sampling. arXiv:2606.12370.</span>
+    <span>Z. Sun, U. Mendlovic, Y. Leviathan, et al. Block Verification Accelerates Speculative Decoding. arXiv:2403.10444.</span>
     <span>Y. Leviathan, M. Kalman, Y. Matias. Fast Inference from Transformers via Speculative Decoding. ICML 2023.</span>
   </div>
   <div>
-    <b>Notation.</b> τ: tokens emitted per verify step (accepted drafts + 1). α<sub>i</sub>: acceptance of draft
-    position i given that earlier positions were accepted. p, q: target and draft next-token distributions.
-    Software: SGLang, SpecForge benchmarks.
+    <b>Notation.</b> τ: tokens emitted per verify step. k: draft tokens per step.
+    T<sub>t</sub>, T<sub>d</sub>: target and draft temperature.
+  </div>
+  <div class="qr">
+    <img src="figs/qr.svg" alt="QR code linking to github.com/Lucas-TY/Temp_blog">
+    <div><b>Source and figures</b><br>github.com/Lucas-TY/<wbr>Temp_blog</div>
   </div>
 </footer>
 
 </div>
 <script>
-/* layout check: open poster.html?measure and read body[data-measure] (needed / available inches per column) */
+/* layout check: open poster.html?measure and read body[data-measure]
+   cols: needed / available inches per column; text / figure: share of the 24 x 36 in sheet covered */
 if (location.search.includes("measure")) window.addEventListener("load", () => {
   const cols = [...document.querySelectorAll(".col")].map(c => {
     const gap = parseFloat(getComputedStyle(c).rowGap) || 0;
@@ -290,8 +281,14 @@ if (location.search.includes("measure")) window.addEventListener("load", () => {
     return (need / 96).toFixed(2) + "/" + (c.clientHeight / 96).toFixed(2);
   });
   const r = q => (document.querySelector(q).getBoundingClientRect().height / 96).toFixed(2);
-  document.body.setAttribute("data-measure", cols.join(" | ") + " ; header " + r("header") + " tiles " + r(".tiles") +
-    " footer " + r("footer") + " doc " + (document.documentElement.scrollHeight / 96).toFixed(2));
+  const area = q => [...document.querySelectorAll(q)].reduce((t, e) => {
+    const b = e.getBoundingClientRect(); return t + b.width * b.height; }, 0) / (96 * 96);
+  const sheet = 24 * 36;
+  const text = area("h1, .sub, .by, .eyebrow, .tile, h2, section p, section ul, section ol, section dl, table, footer > div");
+  const fig = area("img.fig, .qr img");
+  document.body.setAttribute("data-measure", cols.join(" | ") + " ; header " + r("header") + " findings " + r(".findings") +
+    " footer " + r("footer") + " doc " + (document.documentElement.scrollHeight / 96).toFixed(2) +
+    " ; text " + (100 * text / sheet).toFixed(0) + "% figure " + (100 * fig / sheet).toFixed(0) + "% of sheet");
 });
 </script>
 </body>
