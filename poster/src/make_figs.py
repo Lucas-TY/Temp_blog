@@ -28,6 +28,7 @@ def rd(name):
 A, SH, PB, SP = rd("accept_summary"), rd("shape"), rd("position_bucket"), rd("speed")
 MAIN = A[A.seed == 0]
 BASE = {"to": "to-k2", "rs": "rs-k2-tdf", "block": "block-k2-tdf"}
+K5 = {"to": "to-k5", "rs": "rs-k5-tdf", "block": "block-k5-tdf"}
 VERS = ["to", "rs", "block"]
 VNAME = {"to": "Target-only", "rs": "Rejection sampling", "block": "Block"}
 VSHORT = {"to": "TO", "rs": "RS", "block": "Block"}
@@ -75,9 +76,9 @@ def ver_handles(marker=True):
 # ------------------------------------------------------------------ 1. scenario shape -> tau -> speed-up
 def fig_scenarios():
     y = np.arange(len(ORDER))
-    fig = plt.figure(figsize=(6.8, 4.9))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.3, 1.45, 0.5], wspace=0.15, left=0.225, right=0.99, top=0.79,
-                          bottom=0.125)
+    fig = plt.figure(figsize=(6.8, 5.3))
+    gs = fig.add_gridspec(1, 4, width_ratios=[0.92, 1.0, 1.0, 0.9], wspace=0.14, left=0.215, right=0.985,
+                          top=0.805, bottom=0.125)
     ax = fig.add_subplot(gs[0])
     left = np.zeros(len(ORDER))
     for b in ("flat", "medium", "sharp"):
@@ -85,49 +86,62 @@ def fig_scenarios():
         ax.barh(y, w, left=left, height=0.58, color=BUCKET[b], edgecolor=SURF, linewidth=2)
         left += w
     for i, s in enumerate(ORDER):
-        ax.text(97, i, f"{_sh1.loc[s, 'sharp%']:.0f}% sharp", ha="right", va="center", fontsize=12.5, color=INK)
+        ax.text(96, i, f"{_sh1.loc[s, 'sharp%']:.0f}%", ha="right", va="center", fontsize=12.5, color=INK)
     ax.set_xlim(0, 100)
-    ax.set_xticks([0, 50, 100], ["0", "50", "100%"])
+    ax.set_xticks([0, 50, 100], ["0", "50", "100"])
     ax.get_xticklabels()[-1].set_ha("right")
     ax.set_yticks(y, [NAME[s] for s in ORDER], color=INK, fontsize=14)
     ax.set_ylim(len(ORDER) - 0.45, -0.55)
     ax.spines["left"].set_visible(False)
-    ax.set_xlabel("share of positions")
-    ax.legend(handles=[Patch(fc=BUCKET[b], ec="none", label=lab) for b, lab in
-                       (("flat", "flat"), ("medium", "medium"), ("sharp", "sharp"))],
-              loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=12, handlelength=0.8,
+    ax.set_xlabel("% of positions", fontsize=13.5)
+    ax.legend(handles=[Patch(fc=BUCKET[b], ec="none", label=b) for b in ("flat", "medium", "sharp")],
+              loc="lower right", bbox_to_anchor=(1.04, 1.0), ncol=3, fontsize=12, handlelength=0.8,
               columnspacing=0.5, handletextpad=0.3, borderaxespad=0.2)
-    ax.text(0, 1.125, "Position mix", transform=ax.transAxes, fontsize=14, color=INK, weight="bold")
+    ax.text(1, 1.125, "Position mix", transform=ax.transAxes, fontsize=14, color=INK, weight="bold", ha="right")
 
-    ax2 = fig.add_subplot(gs[1], sharey=ax)
-    tau = MAIN[MAIN.tag.isin(BASE.values()) & np.isclose(MAIN["T"], 1.0)].pivot(index="scenario", columns="ver",
-                                                                                 values="tau")
-    for i, s in enumerate(ORDER):
-        r = tau.loc[s]
-        ax2.plot([r.min(), r.max()], [i, i], color="#c9c8c2", lw=1.2, zorder=1)
-    for j, v in enumerate(VERS):
-        ax2.scatter(tau.loc[ORDER, v], y + 0.17 * (j - 1), s=95, color=C[v], edgecolor=SURF, linewidth=1.5, zorder=3)
-    ax2.axvline(3, color=MUTED, lw=1)
-    ax2.text(2.985, len(ORDER) - 0.62, "max 3", ha="right", va="bottom", fontsize=12, color=MUTED)
-    ax2.set_xlim(2.15, 3.02)
-    ax2.set_xticks([2.2, 2.4, 2.6, 2.8, 3.0])
-    ax2.grid(axis="x")
-    ax2.tick_params(labelleft=False)
-    ax2.spines["left"].set_visible(False)
-    ax2.set_xlabel("τ, tokens per verify step")
-    ax2.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, mfc=C[v], mec=SURF, mew=1.2, label=VSHORT[v])
-                        for v in VERS], loc="lower left", bbox_to_anchor=(-0.04, 1.0), ncol=3, fontsize=12,
-               columnspacing=0.5, handletextpad=0.05, borderaxespad=0.2)
-    ax2.text(0, 1.125, "Accepted length, k = 2", transform=ax2.transAxes, fontsize=14, color=INK, weight="bold")
+    taus, axes = {}, []
+    for col, (k, tags, xlim, ticks) in enumerate(((2, BASE, (2.13, 3.04), [2.2, 2.6, 3.0]),
+                                                  (5, K5, (2.45, 6.15), [3, 4, 5, 6])), start=1):
+        a = fig.add_subplot(gs[col], sharey=ax)
+        tau = MAIN[MAIN.tag.isin(tags.values()) & np.isclose(MAIN["T"], 1.0)].pivot(index="scenario", columns="ver",
+                                                                                     values="tau")
+        for i, s in enumerate(ORDER):
+            r = tau.loc[s]
+            a.plot([r.min(), r.max()], [i, i], color="#c9c8c2", lw=1.2, zorder=1)
+        for j, v in enumerate(VERS):
+            a.scatter(tau.loc[ORDER, v], y + 0.17 * (j - 1), s=78, color=C[v], edgecolor=SURF, linewidth=1.3,
+                      zorder=3)
+        a.axvline(k + 1, color=MUTED, lw=1)
+        a.text(k + 1 - (xlim[1] - xlim[0]) * 0.03, len(ORDER) - 0.62, f"max {k + 1}", ha="right", va="bottom",
+               fontsize=12, color=MUTED)
+        a.set_xlim(*xlim)
+        a.set_xticks(ticks)
+        a.grid(axis="x")
+        a.tick_params(labelleft=False)
+        a.spines["left"].set_visible(False)
+        a.text(0.5, 1.125, f"τ at k = {k}", transform=a.transAxes, fontsize=14, color=INK, weight="bold",
+               ha="center")
+        taus[k] = tau
+        axes.append(a)
+    p0, p1 = axes[0].get_position(), axes[1].get_position()
+    xc = (p0.x0 + p1.x1) / 2
+    fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, mfc=C[v], mec=SURF, mew=1.2, label=VSHORT[v])
+                        for v in VERS], loc="lower center", bbox_to_anchor=(xc, p0.y1 + 0.002), ncol=3, fontsize=12,
+               columnspacing=1.0, handletextpad=0.05, borderaxespad=0.2)
+    fig.text(xc, 0.012, "τ, tokens per verify step", ha="center", va="bottom", fontsize=15, color=INK2)
 
-    ax3 = fig.add_subplot(gs[2], sharey=ax)
-    su = SP[(SP.tag == BASE["rs"]) & np.isclose(SP["T"], 1.0)].set_index("scenario").speedup
-    for i, s in enumerate(ORDER):
-        ax3.text(0.5, i, f"{su[s]:.2f}×", ha="center", va="center", fontsize=14.5, color=INK)
+    ax3 = fig.add_subplot(gs[3], sharey=ax)
+    sus = {k: SP[(SP.tag == tags["rs"]) & np.isclose(SP["T"], 1.0)].set_index("scenario").speedup
+           for k, tags in ((2, BASE), (5, K5))}
+    for (k, su), x in zip(sus.items(), (0.26, 0.76)):
+        ax3.text(x, 1.035, f"k = {k}", transform=ax3.transAxes, fontsize=12, color=INK2, ha="center")
+        for i, s in enumerate(ORDER):
+            ax3.text(x, i, f"{su[s]:.2f}×", ha="center", va="center", fontsize=13, color=INK,
+                     transform=ax3.get_yaxis_transform())
     ax3.axis("off")
-    ax3.text(0.5, 1.125, "Speed-up", transform=ax3.transAxes, fontsize=14, color=INK, weight="bold", ha="center")
+    ax3.text(0.51, 1.125, "Speed-up", transform=ax3.transAxes, fontsize=14, color=INK, weight="bold", ha="center")
     save(fig, "scenarios")
-    return tau, su
+    return taus, sus
 
 
 # ------------------------------------------------------------------ 2. draft temperature x target temperature
@@ -189,82 +203,96 @@ def fig_temperature():
 
 # ------------------------------------------------------------------ 3. per-position acceptance by sharpness bucket
 def fig_buckets():
-    pb = PB[PB.tag.isin(BASE.values()) & PB.pos.isin([1, 2])]
+    """k = 5: conditional acceptance at draft positions 1-5, by sharpness bucket of the target."""
+    pb = PB[PB.tag.isin(K5.values())]
     wavg = lambda x: np.average(x.acc, weights=x.n)
-    pooled = pb.groupby(["bucket", "pos", "ver"]).apply(wavg)
-    per_sc = pb.groupby(["bucket", "pos", "ver", "scenario"]).apply(wavg)
+    pooled = pb.groupby(["bucket", "ver", "pos"]).apply(wavg)
+    k2 = PB[PB.tag.isin(BASE.values())].groupby(["bucket", "ver", "pos"]).apply(wavg)
     fig = plt.figure(figsize=(6.8, 4.1))
-    ax = fig.add_axes([0.125, 0.235, 0.865, 0.645])
-    groups = [(b, p) for b in ("sharp", "medium", "flat") for p in (1, 2)]
-    xs = [0, 1, 2.35, 3.35, 4.7, 5.7]
-    w = 0.29
-    rng = np.random.default_rng(2680)
-    for (b, p), x0 in zip(groups, xs):
+    gs = fig.add_gridspec(1, 3, wspace=0.09, left=0.125, right=0.94, top=0.80, bottom=0.185)
+    pos = np.arange(1, 6)
+    ax0 = None
+    for col, (b, lab, sub) in enumerate((("sharp", "Sharp", "top-1 ≥ 0.9"), ("medium", "Medium", "0.5 – 0.9"),
+                                         ("flat", "Flat", "top-1 < 0.5"))):
+        ax = fig.add_subplot(gs[col], sharey=ax0)
+        ax0 = ax0 or ax
         for j, v in enumerate(VERS):
-            x = x0 + (j - 1) * (w + 0.02)
-            val = pooled[(b, p, v)]
-            ax.bar(x, val, width=w, color=C[v], edgecolor="none", zorder=2)
-            pts = per_sc[(b, p, v)].values
-            ax.scatter(x + rng.uniform(-0.075, 0.075, len(pts)), pts, s=9, color=INK, alpha=0.55, linewidth=0,
-                       zorder=3)
+            val = pooled[(b, v)].loc[pos].values
+            ax.plot(pos + 0.13 * (j - 1), val, color=C[v], lw=2.2, marker="o", ms=8, mec=SURF, mew=1.3, zorder=3,
+                    solid_capstyle="round")
             if b == "flat":
-                ax.text(x, max(val, pts.max()) + 0.02, f"{val:.2f}"[1:], ha="center", va="bottom", fontsize=12,
-                        color=INK)
-    ax.set_xticks(xs, ["1st draft", "2nd draft"] * 3, fontsize=13)
-    for (lab, sub), xc in zip((("Sharp", "top-1 ≥ 0.9"), ("Medium", "0.5 – 0.9"), ("Flat", "top-1 < 0.5")),
-                              (0.5, 2.85, 5.2)):
-        ax.text(xc, -0.15, lab, ha="center", va="top", fontsize=15, color=INK, weight="bold",
-                transform=ax.get_xaxis_transform())
-        ax.text(xc, -0.25, sub, ha="center", va="top", fontsize=12.5, color=INK2,
-                transform=ax.get_xaxis_transform())
-    ax.set_ylim(0, 1.0)
-    ax.set_xlim(-0.6, 6.3)
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
-    ax.grid(axis="y")
-    ax.set_ylabel("conditional acceptance $α_i$")
-    h = ver_handles(marker=False) + [Line2D([], [], marker="o", ls="", ms=4, mfc=INK, mec="none", alpha=0.6,
-                                            label="each scenario")]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=4, handlelength=0.9, fontsize=13,
-              columnspacing=1.0)
+                ax.text(5.42, val[-1], f"{val[-1]:.2f}"[1:], ha="left", va="center", fontsize=12.5, color=INK)
+        if b == "flat":
+            ax.text(1.3, pooled[(b, "to", 1)] - 0.035, f"{pooled[(b, 'to', 1)]:.2f}"[1:], ha="left", va="center",
+                    fontsize=12.5, color=INK)
+            ax.text(1.0, pooled[(b, "rs", 1)] + 0.05, f"{pooled[(b, 'rs', 1)]:.2f}"[1:], ha="center", va="bottom",
+                    fontsize=12.5, color=INK)
+        ax.set_xlim(0.45, 5.55)
+        ax.set_xticks(pos)
+        ax.set_ylim(0, 1.0)
+        ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
+        ax.grid(axis="y")
+        if col:
+            ax.tick_params(labelleft=False)
+            ax.spines["left"].set_visible(False)
+        else:
+            ax.set_ylabel("conditional acceptance $α_i$")
+        ax.text(0, 1.035, lab, transform=ax.transAxes, fontsize=15, color=INK, weight="bold")
+        ax.text(1, 1.04, sub, transform=ax.transAxes, fontsize=12.5, color=INK2, ha="right")
+    fig.text((0.125 + 0.94) / 2, 0.012, "draft position i (k = 5)", ha="center", va="bottom", fontsize=15,
+             color=INK2)
+    h = [Line2D([], [], marker="o", ls="-", lw=2.2, color=C[v], ms=8, mfc=C[v], mec=SURF, mew=1.3, label=VNAME[v])
+         for v in VERS]
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.105, 1.0), ncol=3, fontsize=13, handlelength=1.5,
+               columnspacing=1.3)
     save(fig, "buckets")
-    return pooled, per_sc
+    return pooled, k2
 
 
 # ------------------------------------------------------------------ 4. entropy vs first-position acceptance
 def fig_entropy():
-    m = MAIN[MAIN.tag.isin(BASE.values())]
-    e = m.merge(SH[SH.src == "to-k2"][["scenario", "T", "H_mean"]], on=["scenario", "T"])
-    n_all = e.groupby("ver").size().iloc[0]
-    e = e[e.H_mean < 2]
-    fig = plt.figure(figsize=(6.8, 3.6))
-    ax = fig.add_axes([0.105, 0.185, 0.865, 0.69])
-    fits = {}
-    xx = np.array([0, 0.8])
-    for v in VERS:
-        d = e[e.ver == v]
-        b, a0 = np.polyfit(d.H_mean, d.a1, 1)
-        fits[v] = (b, a0, np.corrcoef(d.H_mean, d.a1)[0, 1], len(d))
-        ax.plot(xx, a0 + b * xx, color=C[v], lw=2, zorder=2, solid_capstyle="round")
-    for v in VERS:
-        d = e[e.ver == v]
-        if v == "block":
-            ax.scatter(d.H_mean, d.a1, s=70, facecolor="none", edgecolor=C[v], linewidth=1.8, zorder=4)
+    fig = plt.figure(figsize=(6.8, 3.75))
+    gs = fig.add_gridspec(1, 2, wspace=0.07, left=0.105, right=0.985, top=0.905, bottom=0.185)
+
+    fits, ax0, xx = {}, None, np.array([0, 0.8])
+    for col, (k, tags) in enumerate(((2, BASE), (5, K5))):
+        m = MAIN[MAIN.tag.isin(tags.values())]
+        e = m.merge(SH[SH.src == "to-k2"][["scenario", "T", "H_mean"]], on=["scenario", "T"])
+        n_all = e.groupby("ver").size().iloc[0]
+        e = e[e.H_mean < 2]
+        ax = fig.add_subplot(gs[col], sharey=ax0)
+        ax0 = ax0 or ax
+        for v in VERS:
+            d = e[e.ver == v]
+            b, a0 = np.polyfit(d.H_mean, d.a1, 1)
+            fits[(k, v)] = (b, a0, np.corrcoef(d.H_mean, d.a1)[0, 1], len(d))
+            ax.plot(xx, a0 + b * xx, color=C[v], lw=2, zorder=2, solid_capstyle="round")
+        for v in VERS:
+            d = e[e.ver == v]
+            if v == "block":
+                ax.scatter(d.H_mean, d.a1, s=56, facecolor="none", edgecolor=C[v], linewidth=1.7, zorder=4)
+            else:
+                ax.scatter(d.H_mean, d.a1, s=50, color=C[v], edgecolor=SURF, linewidth=1.1, zorder=3)
+        ax.set_xlim(0, 0.8)
+        ax.set_ylim(0.55, 1.0)
+        ax.set_xticks([0, 0.2, 0.4, 0.6], ["0", "0.2", "0.4", "0.6"])
+        ax.set_yticks([0.6, 0.7, 0.8, 0.9, 1.0])
+        ax.grid(axis="y")
+        if col:
+            ax.tick_params(labelleft=False)
+            ax.spines["left"].set_visible(False)
         else:
-            ax.scatter(d.H_mean, d.a1, s=62, color=C[v], edgecolor=SURF, linewidth=1.2, zorder=3)
-    ax.set_xlim(0, 0.8)
-    ax.set_ylim(0.6, 1.0)
-    ax.set_yticks([0.6, 0.7, 0.8, 0.9, 1.0])
-    ax.grid(axis="y")
-    ax.set_xlabel("mean target entropy H(p) of the cell, nats")
-    ax.set_ylabel("first-draft acceptance $α_1$")
-    h = [Line2D([], [], marker="o", ls="-", lw=2, color=C["to"], ms=8.5, mfc=C["to"], mec=SURF, mew=1.2,
-                label=f"TO: slope {fits['to'][0]:.2f}".replace("-", "−")),
-         Line2D([], [], marker="o", ls="-", lw=2, color=C["rs"], ms=8.5, mfc=C["rs"], mec=SURF, mew=1.2,
-                label=f"RS: {fits['rs'][0]:.2f}".replace("-", "−")),
-         Line2D([], [], marker="o", ls="-", lw=2, color=C["block"], ms=8.5, mfc="none", mec=C["block"], mew=1.8,
-                label=f"Block: {fits['block'][0]:.2f} per nat".replace("-", "−"))]
-    ax.legend(handles=h, loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=13.5, handlelength=1.6,
-              columnspacing=1.2)
+            ax.set_ylabel("first-draft acceptance $α_1$")
+        ax.text(0, 1.03, f"k = {k}", transform=ax.transAxes, fontsize=15, color=INK, weight="bold")
+        h = [Line2D([], [], marker="o", ls="-", lw=2, color=C[v], ms=8, mfc="none" if v == "block" else C[v],
+                    mec=C[v] if v == "block" else SURF, mew=1.7 if v == "block" else 1.1,
+                    label=f"{VSHORT[v]}  {fits[(k, v)][0]:.2f}".replace("-", "−")) for v in VERS]
+        leg = ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.0, 0.0), fontsize=13, handlelength=1.5,
+                        title="slope per nat", title_fontsize=12.5, labelspacing=0.25, borderaxespad=0.5)
+        leg._legend_box.align = "left"
+        leg.get_title().set_color(INK2)
+    fig.text((0.105 + 0.985) / 2, 0.012, "mean target entropy H(p) of the cell, nats", ha="center", va="bottom",
+             fontsize=15, color=INK2)
     save(fig, "entropy")
     return fits, n_all, e
 
@@ -274,8 +302,8 @@ def fig_predict():
     kk = MAIN[MAIN.tag.str.match(r"^(to-k\d|rs-k\d-tdf|block-k\d-tdf)$")].copy()
     kk["e_paper"] = kk.tau_paper - kk.tau
     kk["e_exact"] = kk.tau_exact - kk.tau
-    fig = plt.figure(figsize=(6.8, 3.9))
-    ax = fig.add_axes([0.125, 0.14, 0.865, 0.725])
+    fig = plt.figure(figsize=(6.8, 3.6))
+    ax = fig.add_axes([0.125, 0.15, 0.865, 0.705])
     rng = np.random.default_rng(2680)
     ks = [2, 3, 5]
     off = {"exact": -0.30, "to": -0.10, "rs": 0.10, "block": 0.30}
@@ -314,8 +342,8 @@ def fig_block_gain():
     gain = kk.groupby(["scenario", "k"]).apply(
         lambda d: 100 * ((d.tau_cf_block - 1).sum() / (d.tau_cf_rs - 1).sum() - 1)).unstack("k").loc[ORDER]
     y = np.arange(len(ORDER))
-    fig = plt.figure(figsize=(6.8, 4.1))
-    ax = fig.add_axes([0.225, 0.16, 0.765, 0.725])
+    fig = plt.figure(figsize=(6.8, 3.7))
+    ax = fig.add_axes([0.225, 0.175, 0.765, 0.70])
     for i, s in enumerate(ORDER):
         ax.plot([gain.loc[s].min(), gain.loc[s].max()], [i, i], color="#c9c8c2", lw=1.2, zorder=1)
     for k in (2, 3, 5):
@@ -339,14 +367,17 @@ def fig_block_gain():
 
 if __name__ == "__main__":
     pd.set_option("display.width", 220)
-    tau, su = fig_scenarios()
+    taus, sus = fig_scenarios()
     print("order:", ORDER)
-    print(tau.loc[ORDER].round(3).assign(speedup=su.round(2)))
+    for k in (2, 5):
+        print(f"k = {k}, T = 1")
+        print(taus[k].loc[ORDER].round(3).assign(rs_speedup=sus[k].round(2)))
     grid, d = fig_temperature()
     print(grid.round(3))
     print(d.round(3))
-    pooled, per_sc = fig_buckets()
-    print(pooled.unstack("ver").round(3))
+    pooled, k2 = fig_buckets()
+    print("k = 5\n", pooled.unstack("pos").round(3))
+    print("k = 2\n", k2.unstack("pos").round(3))
     fits, n_all, e = fig_entropy()
     print({k: tuple(round(x, 3) for x in v) for k, v in fits.items()}, "cells total", n_all, "H max kept",
           e.H_mean.max())

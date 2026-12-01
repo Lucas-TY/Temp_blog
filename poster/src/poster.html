@@ -99,12 +99,12 @@
 </header>
 
 <div class="tiles">
-  <div class="tile"><div class="num">1.5–2.3×</div>
-    <div class="lab"><b>faster decoding</b> with only 2 draft tokens, in all 10 scenarios (T<sub>t</sub> ≤ 1); sharp tasks gain most</div></div>
+  <div class="tile"><div class="num">1.5–3.5×</div>
+    <div class="lab"><b>faster decoding</b> in all 10 scenarios at <span style="white-space:nowrap">T<sub>t</sub> ≤ 1</span>: 1.5–2.3× with 2 draft tokens, 1.7–3.5× with 5</div></div>
   <div class="tile"><div class="num">T<sub>d</sub> = T<sub>t</sub></div>
     <div class="lab"><b>is the best draft temperature.</b> No other setting beats it by more than 0.03 τ, the size of run-to-run noise</div></div>
-  <div class="tile"><div class="num">0.09 → 0.63</div>
-    <div class="lab"><b>first-draft acceptance at flat positions,</b> target-only → rejection sampling. Sharp positions: 0.96 either way</div></div>
+  <div class="tile"><div class="num">0.09 → 0.62</div>
+    <div class="lab"><b>first-draft acceptance at flat positions,</b> target-only → rejection sampling. Sharp: 0.94 either way</div></div>
   <div class="tile"><div class="num">≤ 0.024</div>
     <div class="lab"><b>error of predicting accepted length</b> from logged p and q, in every scenario, temperature and draft length</div></div>
   <div class="tile"><div class="num">72–85%</div>
@@ -155,13 +155,16 @@
 
     <section>
       <h2><span class="n">1</span><span>The scenario's distribution shape sets the ceiling</span></h2>
-      <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of sharp, medium and flat positions, accepted length for three verifiers, and speed-up">
-      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1, k = 2. A position is sharp if the target top-1 probability
-        is ≥ 0.9, flat if it is &lt; 0.5. Speed-up: tokens per second with RS against no speculation.</p>
+      <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of sharp, medium and flat positions, accepted length for three verifiers with 2 and with 5 draft tokens, and speed-up">
+      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1; k draft tokens, so τ is at most k + 1. A position is sharp if the
+        target top-1 probability is ≥ 0.9, flat if it is &lt; 0.5. Speed-up: tokens per second with RS against no speculation.</p>
       <ul>
-        <li><b>Code and math are sharp.</b> HumanEval: 95% sharp positions, τ = 2.93 of a possible 3, 2.3× faster.</li>
-        <li><b>Open-ended QA and chat are flat.</b> SimpleQA: 51% sharp, τ = 2.23 with TO and 2.42 with RS.</li>
-        <li>The gap between verifiers opens only as the scenario gets flatter.</li>
+        <li><b>Code and math are sharp.</b> HumanEval: 95% sharp; RS reaches τ = 2.94 of 3 (k = 2)
+          and 5.45 of 6 (k = 5).</li>
+        <li><b>Open-ended QA and chat are flat.</b> SimpleQA: 51% sharp, τ = 2.42 of 3 and 3.28 of 6.</li>
+        <li><b>Longer drafts pay off on sharp text.</b> k = 2 → 5: HumanEval 2.3× → 3.5×,
+          SimpleQA 1.9× → 2.0×.</li>
+        <li>Verifiers separate as text gets flatter and drafts longer.</li>
       </ul>
     </section>
   </div>
@@ -180,29 +183,32 @@
         <li>The loss sits at flat positions. At T<sub>t</sub> = 1, raising T<sub>d</sub> from 0.3 to 1.0 lifts
           flat-position α<sub>1</sub> from 0.38 to 0.59; sharp positions stay at 0.97.</li>
       </ul>
+      <p class="cap" style="margin:0.1in 0 0">The T<sub>d</sub> × T<sub>t</sub> grid was run at k = 2 only;
+        k = 3 and k = 5 use T<sub>d</sub> = T<sub>t</sub>.</p>
     </section>
 
     <section>
       <h2><span class="n">3</span><span>Verifiers differ only where the target is flat</span></h2>
-      <img class="fig" src="figs/buckets.svg" alt="Conditional acceptance by sharpness bucket, draft position and verifier, with one dot per scenario">
-      <p class="cap">k = 2, T<sub>d</sub> = T<sub>t</sub>, pooled over the four target temperatures.
-        Bars pool all scenarios; dots are the 10 scenarios.</p>
+      <img class="fig" src="figs/buckets.svg" alt="Conditional acceptance at draft positions 1 to 5 by sharpness bucket and verifier">
+      <p class="cap">k = 5, T<sub>d</sub> = T<sub>t</sub>, pooled over the 10 scenarios and four target temperatures.
+        α<sub>i</sub> counts only steps that reach position i.</p>
       <ul>
-        <li><b>Sharp positions:</b> every verifier accepts 0.93–0.96 of drafts.</li>
-        <li><b>Flat positions:</b> an argmax draft is accepted 9% of the time; a sampled draft 63%.</li>
-        <li><b>Block</b> adds to RS mainly at the second draft (0.59 vs 0.53), where its joint test over
-          the block takes effect.</li>
+        <li><b>Sharp positions:</b> every verifier accepts 0.88–0.95 of drafts, at all five positions.</li>
+        <li><b>Flat positions:</b> an argmax draft is accepted 9% of the time at position 1 and 22% later;
+          a sampled draft 62%.</li>
+        <li><b>Block</b> pulls away from RS with depth: 0.57 vs 0.54 at position 2, 0.55 vs 0.45 at position 5.</li>
+        <li>Same pattern at k = 2 (flat α<sub>1</sub>: 0.09, 0.63, 0.64).</li>
       </ul>
     </section>
 
     <section>
       <h2><span class="n">4</span><span>Acceptance falls linearly with target entropy, half as fast with RS</span></h2>
-      <img class="fig" src="figs/entropy.svg" alt="First-draft acceptance against mean target entropy per scenario and temperature, with linear fits per verifier">
-      <p class="cap">One point per scenario × T<sub>t</sub> (k = 2, T<sub>d</sub> = T<sub>t</sub>). 34 of 40 cells;
+      <img class="fig" src="figs/entropy.svg" alt="First-draft acceptance against mean target entropy per scenario and temperature, for 2 and 5 draft tokens, with linear fits per verifier">
+      <p class="cap">One point per scenario × T<sub>t</sub> (T<sub>d</sub> = T<sub>t</sub>). 34 of 40 cells;
         the 6 cells with H &gt; 2 nats, all at T<sub>t</sub> = 1.2 where generation diverges, are left out of plot and fit.</p>
       <ul>
-        <li>Per nat of target entropy, α<sub>1</sub> drops 0.34 with TO but 0.20 with RS and 0.19 with Block,
-          in line with the entropy bounds of Li et al. (Prop. 1–2).</li>
+        <li>Per nat of target entropy, α<sub>1</sub> drops 0.34 (k = 2) to 0.38 (k = 5) with TO, but only
+          0.19–0.23 with RS and Block, in line with the entropy bounds of Li et al. (Prop. 1–2).</li>
       </ul>
     </section>
   </div>
@@ -253,6 +259,7 @@
         <li><b>Use rejection sampling for flat workloads</b> (chat, open QA, T<sub>t</sub> ≥ 1). For code and
           math at low temperature the default verifier accepts just as much.</li>
         <li><b>Block verification is safe but small:</b> worth it only for long drafts on flat text.</li>
+        <li><b>Draft long:</b> k = 5 is fastest in every scenario.</li>
         <li><b>Estimate τ offline</b> from logged p and q before changing k, temperature or verifier.</li>
         <li><b>Throughput jitter is in the content,</b> not the sampler.</li>
       </ol>
