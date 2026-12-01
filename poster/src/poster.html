@@ -260,7 +260,84 @@
   }
   footer b { color: var(--navy); font-weight: 800; }
   footer .refs span { display: block; margin-bottom: 0.03in; }
+
+  /* ---------- alternative chart palettes: poster.html?palette=pastel | bluered (figures from figs/<name>/) */
+  html[data-palette="pastel"] { --to: #3a8cd0; --rs: #ee7a55; --block: #2f7d4b; --ok: #2f7d4b; --ok-bg: #eaf5ea; --ok-ink: #236a3d; }
+  html[data-palette="pastel"] .vtag.to { background: rgba(58, 140, 208, 0.12); color: #1f6aa8; }
+  html[data-palette="pastel"] .vtag.rs { background: rgba(238, 122, 85, 0.15); color: #c4502c; }
+  html[data-palette="pastel"] .vtag.block { background: rgba(47, 125, 75, 0.12); color: #236a3d; }
+  html[data-palette="bluered"] { --to: #2f67b5; --rs: #de7350; --block: #9c3d3a; --ok: #4973a8; --ok-bg: #e7edf4; --ok-ink: #2c4a75; }
+  html[data-palette="bluered"] .vtag.to { background: rgba(47, 103, 181, 0.11); color: #22508f; }
+  html[data-palette="bluered"] .vtag.rs { background: rgba(222, 115, 80, 0.15); color: #b8502f; }
+  html[data-palette="bluered"] .vtag.block { background: rgba(156, 61, 58, 0.11); color: #8a3330; }
+  html[data-palette] .schematic rect[stroke="#0d9488"] { fill: var(--ok-bg); stroke: var(--ok); }
+  html[data-palette] .schematic text[fill="#0a746a"] { fill: var(--ok-ink); }
+
+  /* ---------- classic conference template: poster.html?theme=classic
+     navy title band, tinted page, white section boxes with navy title bars */
+  html[data-theme="classic"] body { background: #e9eef5; }
+  html[data-theme="classic"] .poster { padding-top: 0; }
+  html[data-theme="classic"] header {
+    margin: 0 -1.5in; padding: 0.46in 1.5in 0.4in; background: var(--navy); color: #fff; text-align: center;
+    border-bottom: 0.07in solid var(--crimson);
+  }
+  html[data-theme="classic"] .accent-bar { justify-content: center; margin-bottom: 0.16in; }
+  html[data-theme="classic"] .sub { margin-top: 0.16in; }
+  html[data-theme="classic"] .by { margin-top: 0.18in; }
+  html[data-theme="classic"] dl.spec { grid-template-columns: 1.3in 1fr; font-size: 17.5pt; }
+  html[data-theme="classic"] .accent-bar .bar { display: none; }
+  html[data-theme="classic"] .accent-bar .kicker { color: var(--gold); }
+  html[data-theme="classic"] h1 { color: #fff; max-width: none; font-size: 68pt; padding: 0 3.8in; }
+  html[data-theme="classic"] .sub { color: var(--on-navy); }
+  html[data-theme="classic"] .by { justify-content: center; }
+  html[data-theme="classic"] .by .name { color: #fff; }
+  html[data-theme="classic"] .by .aff { color: var(--on-navy); }
+  html[data-theme="classic"] .key { margin-left: 0.2in; }
+  /* official logo unchanged, on a white plate (it is not recoloured for the dark band) */
+  html[data-theme="classic"] .logo {
+    left: 1.5in; right: auto; top: 1.02in; height: 1.3in;
+    background: #fff; border-radius: 0.1in; padding: 0.19in 0.26in;
+  }
+  html[data-theme="classic"] .findings {
+    margin-top: 0.36in; background: #fff; color: var(--ink); border-top: 0; border-radius: 0.1in;
+    padding: 0 0.34in 0.26in; box-shadow: 0 1px 0 rgba(15, 34, 61, 0.08);
+  }
+  html[data-theme="classic"] .findings-head {
+    margin: 0 -0.34in 0.2in; padding: 0.1in 0.34in; background: var(--navy); border-radius: 0.1in 0.1in 0 0; justify-content: center; gap: 0.3in;
+  }
+  html[data-theme="classic"] .tile { border-left-color: var(--rule); }
+  html[data-theme="classic"] .tile .num { color: var(--navy); }
+  html[data-theme="classic"] .tile .num .arrow { color: var(--crimson); }
+  html[data-theme="classic"] .tile .lab { color: var(--ink2); }
+  html[data-theme="classic"] .tile .lab b { color: var(--ink); }
+  html[data-theme="classic"] .tile-ico { background: var(--navy); }
+  html[data-theme="classic"] main { column-gap: 0.4in; padding: 0.36in 0 0.3in; }
+  html[data-theme="classic"] .col { gap: 0.26in; justify-content: flex-start; }
+  html[data-theme="classic"] .col > section:last-child { flex: 1 1 auto; }
+  html[data-theme="classic"] section:not(.dark) {
+    border-top: 0; background: #fff; border-radius: 0.1in; padding: 0 0.24in 0.2in;
+    box-shadow: 0 1px 0 rgba(15, 34, 61, 0.08);
+  }
+  html[data-theme="classic"] section::before { display: none; }
+  html[data-theme="classic"] section:not(.dark) h2 {
+    margin: 0 -0.24in 0.16in; padding: 0.1in 0.24in 0.11in; background: var(--navy); color: #fff;
+    border-radius: 0.1in 0.1in 0 0;
+    font-size: 29pt; align-items: center; justify-content: center; text-align: center;
+  }
+  html[data-theme="classic"] section:not(.dark) h2 .n { color: var(--gold); font-size: 40pt; min-width: 0; padding-top: 0; }
+  html[data-theme="classic"] section:not(.dark) h2 .sec-ico { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); color: var(--gold); }
+  html[data-theme="classic"] .dark { border-left: 0; border-radius: 0.1in; }
+  html[data-theme="classic"] footer { border-top: 0; }
 </style>
+<script>
+/* variants: ?palette=pastel|bluered swaps the chart palette, ?theme=classic the page template */
+const VARIANT = new URLSearchParams(location.search);
+for (const k of ["palette", "theme"]) if (VARIANT.get(k)) document.documentElement.dataset[k] = VARIANT.get(k);
+if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => {
+  for (const img of document.querySelectorAll("img.fig"))
+    img.src = img.getAttribute("src").replace("figs/", "figs/" + VARIANT.get("palette") + "/");
+});
+</script>
 </head>
 <body>
 <div class="poster">

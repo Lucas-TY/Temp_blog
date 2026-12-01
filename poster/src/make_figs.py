@@ -17,7 +17,9 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyBboxPatch, Patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FIG = os.path.join(HERE, "figs")
+# PALETTE=pastel | bluered writes an alternative chart palette to figs/<name>/ (poster.html?palette=<name>)
+PALETTE = os.environ.get("PALETTE", "")
+FIG = os.path.join(HERE, "figs", PALETTE)
 os.makedirs(FIG, exist_ok=True)
 
 
@@ -51,6 +53,25 @@ TAU_RAMP = LinearSegmentedColormap.from_list(
     "tau_navy", ["#edf2f8", "#c5d9ec", "#7da7d1", "#356fa8", "#184273", "#0d2545"]
 )
 K_RAMP = {2: "#93dcd2", 3: "#14a896", 5: "#095e54"}
+FLAT_BG, PRED_BAND, PRED_TXT, K_LINE, FRAME = "#fdf6f2", "#eaf1fb", "#35588a", "#b5d8d3", GOLD
+
+# alternative chart palettes; verifier triads pass the dataviz validator (all pairs, CVD)
+if PALETTE == "pastel":  # soft coral / sky / leaf, after the pastel research palette
+    C = {"to": "#3a8cd0", "rs": "#ee7a55", "block": "#2f7d4b"}
+    ENT = [("gt1%", "> 1", "#4e8c57"), ("0.1-1%", "0.1–1", "#b5d79a"), ("lt0.1%", "< 0.1 bits", "#e9f3df")]
+    TAU_RAMP = LinearSegmentedColormap.from_list(
+        "tau_warm", ["#fbf7e0", "#eee9a2", "#eec78a", "#f3a57f", "#e0704f", "#a8432c"])
+    K_RAMP = {2: "#b7ddb0", 3: "#6db36f", 5: "#2f7d4b"}
+    FLAT_BG, PRED_BAND, PRED_TXT, K_LINE, FRAME = "#fdf3ec", "#e8f3fb", "#2a6c9e", "#cfe6cc", NAVY
+elif PALETTE == "bluered":  # steel blue / cream / brick, after the blue-red research palette
+    C = {"to": "#2f67b5", "rs": "#de7350", "block": "#9c3d3a"}
+    ENT = [("gt1%", "> 1", "#4973a8"), ("0.1-1%", "0.1–1", "#afc0d6"), ("lt0.1%", "< 0.1 bits", "#e7edf4")]
+    TAU_RAMP = LinearSegmentedColormap.from_list(
+        "tau_blue", ["#f3f6fa", "#e7edf4", "#afc0d6", "#7f9dbf", "#4973a8", "#2c4a75"])
+    K_RAMP = {2: "#edc0a0", 3: "#df8f79", 5: "#9c3d3a"}
+    FLAT_BG, PRED_BAND, PRED_TXT, K_LINE, FRAME = "#fcf5ea", "#e7edf4", "#2c4a75", "#f0d9cb", "#df8f79"
+elif PALETTE:
+    raise SystemExit(f"unknown PALETTE {PALETTE!r}")
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -63,6 +84,7 @@ plt.rcParams.update({
     "grid.color": GRID, "grid.linewidth": 0.9, "axes.axisbelow": True,
     "legend.frameon": False, "legend.fontsize": 13.5, "legend.handletextpad": 0.4, "legend.columnspacing": 1.3,
     "savefig.transparent": True,
+    "svg.hashsalt": "poster",  # stable SVG ids, so rebuilds do not churn git
 })
 
 # scenario order: lowest mean target entropy first (T_t = 1)
@@ -73,7 +95,7 @@ CATEGORY = [("Code", ["humaneval", "livecodebench"]), ("Math", ["gsm8k", "math50
 
 
 def save(fig, name):
-    fig.savefig(os.path.join(FIG, name + ".svg"))
+    fig.savefig(os.path.join(FIG, name + ".svg"), metadata={"Date": None})
     if os.environ.get("PREVIEW_DIR"):
         fig.savefig(os.path.join(os.environ["PREVIEW_DIR"], name + ".png"), dpi=110, transparent=False,
                     facecolor="white")
@@ -199,7 +221,7 @@ def fig_temperature():
             if i == j:
                 ring = FancyBboxPatch((j - 0.425, i - 0.425), 0.85, 0.85,
                                       boxstyle="round,pad=0.0,rounding_size=0.07",
-                                      fc="none", ec=GOLD, lw=2.3, zorder=3)
+                                      fc="none", ec=FRAME, lw=2.3, zorder=3)
                 ax.add_patch(ring)
     ax.set_xlim(-0.52, 3.52)
     ax.set_ylim(3.52, -0.52)
@@ -210,7 +232,7 @@ def fig_temperature():
     for s in ax.spines.values():
         s.set_visible(False)
     ax.text(0, 1.15, "Mean τ over 10 benchmarks", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold")
-    ax.text(0, 1.04, "RS, k = 2; gold frame: $T_d = T_t$", transform=ax.transAxes, fontsize=12.5, color=INK2)
+    ax.text(0, 1.04, ("RS, k = 2; gold frame" if FRAME == GOLD else "RS, k = 2; framed") + ": $T_d = T_t$", transform=ax.transAxes, fontsize=12.5, color=INK2)
 
     ax2 = fig.add_axes([0.635, 0.175, 0.35, 0.61])
     d = MAIN[MAIN.tag.str.match(r"^rs-k2-td[\d.]+$") & np.isclose(MAIN["T"], 1.0)].pivot(
@@ -259,7 +281,7 @@ def fig_buckets():
         ax = fig.add_subplot(gs[col], sharey=ax0)
         ax0 = ax0 or ax
         if b == "flat":
-            ax.set_facecolor("#fdf6f2")
+            ax.set_facecolor(FLAT_BG)
         for j, v in enumerate(VERS):
             val = pooled[(b, v)].loc[pos].values
             ax.plot(pos + 0.13 * (j - 1), val, color=C[v], lw=2.4, marker="o", ms=7.8, mec=SURF, mew=1.3, zorder=3,
@@ -346,9 +368,9 @@ def fig_predict():
     rng = np.random.default_rng(2680)
     ks = [2, 3, 5]
     off = {"exact": -0.30, "to": -0.10, "rs": 0.10, "block": 0.30}
-    ax.axhspan(-0.024, 0.024, color="#eaf1fb", zorder=0)
+    ax.axhspan(-0.024, 0.024, color=PRED_BAND, zorder=0)
     ax.axhline(0, color="#9ba3b0", lw=1.0, zorder=1)
-    ax.text(-0.46, 0.032, "±0.024 exact-chain bound", fontsize=11.5, color="#35588a", weight="bold",
+    ax.text(-0.46, 0.032, "±0.024 exact-chain bound", fontsize=11.5, color=PRED_TXT, weight="bold",
             va="bottom", ha="left")
     for i, k in enumerate(ks):
         d = kk[kk.k == k]
@@ -384,7 +406,7 @@ def fig_block_gain():
     for i in range(0, len(ORDER), 2):
         ax.axhspan(i - 0.46, i + 0.46, color=BAND, zorder=0, lw=0)
     for i, s in enumerate(ORDER):
-        ax.plot([gain.loc[s].min(), gain.loc[s].max()], [i, i], color="#b5d8d3", lw=2.0, zorder=1)
+        ax.plot([gain.loc[s].min(), gain.loc[s].max()], [i, i], color=K_LINE, lw=2.0, zorder=1)
     for k in (2, 3, 5):
         ax.scatter(gain[k], y, s=105, color=K_RAMP[k], edgecolor=SURF, linewidth=1.5, zorder=3)
     for i, s in enumerate(ORDER):

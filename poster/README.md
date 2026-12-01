@@ -13,3 +13,8 @@ CS 2680 final project poster, 24 x 36 in (portrait).
 - `DESIGN.md`: design notes and the check against the Harvard Catalyst poster rubric
 
 Rebuild: `cd src && ./build.sh` (needs Python with pandas and matplotlib, the Inter 4 static fonts, `chromium` or Chrome, `pdftoppm`).
+
+Variants (same content, built next to the main poster into `variants/`): `cd src && ./build.sh pastel bluered classic`.
+`pastel` and `bluered` swap the chart palette (figures in `src/figs/<name>/`, page opened as `poster.html?palette=<name>`);
+`classic` is the boxed conference template (navy title band, white section boxes with title bars, `poster.html?theme=classic`).
+Combine with `+`, e.g. `./build.sh classic+bluered`.

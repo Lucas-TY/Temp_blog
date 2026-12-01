@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Build the poster: figures (SVG) -> poster.pdf (24 x 36 in, vector) -> poster.png preview.
+# Variants: ./build.sh pastel bluered classic classic+bluered -> ../variants/poster-<name>.pdf/.png
+#   pastel | bluered = chart palette (figs/<name>/), classic = boxed conference template.
 # Needs python with pandas + matplotlib, chromium or Google Chrome, and pdftoppm.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -27,3 +29,23 @@ pdfinfo ../poster.pdf | grep -E "Pages|Page size"
 # layout check: needed / available inches per column
 "$CHROME" --headless=new --no-sandbox --disable-gpu --dump-dom "file://$PWD/poster.html?measure" 2> /dev/null \
   | grep -o 'data-measure="[^"]*"'
+
+# variants (arguments), built after the default poster
+[ "$#" -gt 0 ] && mkdir -p ../variants
+for v in "$@"; do
+  q=""
+  for part in ${v//+/ }; do
+    case "$part" in
+      classic) q+="&theme=classic" ;;
+      pastel | bluered) PALETTE="$part" "$PYTHON" make_figs.py > /dev/null; q+="&palette=$part" ;;
+      *) echo "Error: unknown variant $part" >&2; exit 1 ;;
+    esac
+  done
+  url="file://$PWD/poster.html?${q#&}"
+  "$CHROME" --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer \
+    --print-to-pdf="../variants/poster-$v.pdf" "$url" 2> /dev/null
+  pdftoppm -r 100 -png -singlefile "../variants/poster-$v.pdf" "../variants/poster-$v"
+  echo "$v: $(pdfinfo "../variants/poster-$v.pdf" | grep -E '^Pages' | tr -s ' ')"
+  "$CHROME" --headless=new --no-sandbox --disable-gpu --dump-dom "$url&measure" 2> /dev/null \
+    | grep -o 'data-measure="[^"]*"'
+done
