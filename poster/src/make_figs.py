@@ -231,7 +231,7 @@ def fig_temperature():
     ax.set_ylabel("target temperature $T_t$")
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.text(0, 1.15, "Mean τ over 10 benchmarks", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold")
+    ax.text(0, 1.15, "Mean τ over 10 scenarios", transform=ax.transAxes, fontsize=13.5, color=NAVY, weight="bold")
     ax.text(0, 1.04, ("RS, k = 2; gold frame" if FRAME == GOLD else "RS, k = 2; framed") + ": $T_d = T_t$", transform=ax.transAxes, fontsize=12.5, color=INK2)
 
     ax2 = fig.add_axes([0.635, 0.175, 0.35, 0.61])
@@ -259,7 +259,7 @@ def fig_temperature():
     ax2.set_xlabel("draft temperature $T_d$")
     ax2.text(-0.24, 1.15, "Δτ vs matched draft, $T_t$ = 1", transform=ax2.transAxes, fontsize=13.5, color=NAVY,
              weight="bold")
-    ax2.text(-0.24, 1.04, "1 line/benchmark; band = ±0.02 noise", transform=ax2.transAxes, fontsize=12.5,
+    ax2.text(-0.24, 1.04, "1 line/scenario; band = ±0.02 noise", transform=ax2.transAxes, fontsize=12.5,
              color=INK2)
     save(fig, "temperature")
     return grid, d

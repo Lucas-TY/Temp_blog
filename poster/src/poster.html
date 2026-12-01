@@ -198,7 +198,7 @@
 
   /* methods spec list */
   dl.spec {
-    display: grid; grid-template-columns: 1.35in 1fr; row-gap: 0.09in; column-gap: 0.1in;
+    display: grid; grid-template-columns: 1.5in 1fr; row-gap: 0.09in; column-gap: 0.1in;
     margin: 0; font-size: 18pt; line-height: 1.28;
   }
   dl.spec dt { font-weight: 800; color: var(--navy); }
@@ -285,7 +285,7 @@
   html[data-theme="classic"] .accent-bar { justify-content: center; margin-bottom: 0.16in; }
   html[data-theme="classic"] .sub { margin-top: 0.16in; }
   html[data-theme="classic"] .by { margin-top: 0.18in; }
-  html[data-theme="classic"] dl.spec { grid-template-columns: 1.3in 1fr; font-size: 17.5pt; }
+  html[data-theme="classic"] dl.spec { grid-template-columns: 1.42in 1fr; font-size: 17.5pt; }
   html[data-theme="classic"] .accent-bar .bar { display: none; }
   html[data-theme="classic"] .accent-bar .kicker { color: var(--gold); }
   html[data-theme="classic"] h1 { color: #fff; max-width: none; font-size: 68pt; padding: 0 3.8in; }
@@ -351,7 +351,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
     <span class="kicker">Harvard SEAS &nbsp;·&nbsp; CS 2680 Systems Research</span>
   </div>
   <h1>What Decides Acceptance in<br>Speculative Decoding?</h1>
-  <div class="sub">How temperature, token-distribution sharpness, and verification rules govern Qwen3.8-27B MTP decoding across 10 benchmarks</div>
+  <div class="sub">How temperature, target entropy, and the verification rule shape speculative decoding of Qwen3.8-27B across 10 scenarios</div>
   <div class="by">
     <span class="name">Tianyu Wu</span>
     <span class="aff">Harvard University &nbsp;·&nbsp; Fall 2026</span>
@@ -366,7 +366,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
 <div class="findings">
   <div class="findings-head">
     <span class="eyebrow">Main quantitative findings</span>
-    <span class="scale-tag">Qwen3.8-27B (MTP) &nbsp;·&nbsp; 10 benchmarks</span>
+    <span class="scale-tag">Qwen3.8-27B (MTP) &nbsp;·&nbsp; 10 scenarios</span>
   </div>
   <div class="tiles">
     <div class="tile">
@@ -378,7 +378,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
         </span>
         <div class="num">1.5–3.5×</div>
       </div>
-      <div class="lab"><b>Faster decoding</b> across all 10 benchmarks at <span class="nw">T<sub>t</sub> ≤ 1</span>, with 2 to 5 draft tokens</div>
+      <div class="lab"><b>Faster decoding</b> across all 10 scenarios at <span class="nw">T<sub>t</sub> ≤ 1</span>, with 2 to 5 draft tokens</div>
     </div>
 
     <div class="tile">
@@ -390,7 +390,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
         </span>
         <div class="num">T<sub>d</sub> = T<sub>t</sub></div>
       </div>
-      <div class="lab"><b>Optimal draft temperature.</b> No off-diagonal setting beats matched <span class="nw">T<sub>d</sub> = T<sub>t</sub></span> beyond 0.03 τ (run noise)</div>
+      <div class="lab"><b>Best draft temperature.</b> No other draft temperature beats <span class="nw">T<sub>d</sub> = T<sub>t</sub></span> by more than 0.03 τ (run noise)</div>
     </div>
 
     <div class="tile">
@@ -403,7 +403,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
         </span>
         <div class="num">0.09 <span class="arrow">→</span> 0.62</div>
       </div>
-      <div class="lab"><b>Flat-position acceptance (α<sub>1</sub>)</b> jumping from TO to RS (<span class="nw">6.9×</span>); sharp positions stay 0.94 either way</div>
+      <div class="lab"><b>Acceptance of flat tokens (α<sub>1</sub>)</b> from TO to RS (<span class="nw">6.9×</span>); sharp tokens stay at 0.94 with both</div>
     </div>
 
     <div class="tile">
@@ -478,9 +478,9 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
 
       <ol class="q">
         <li>How should draft T<sub>d</sub> track target T<sub>t</sub>? <span class="go">→ 2</span></li>
-        <li>Where do rejections occur: flat or sharp? <span class="go">→ 1, 3, 4</span></li>
+        <li>Are rejections at flat or sharp tokens? <span class="go">→ 1, 3, 4</span></li>
         <li>When do RS &amp; Block beat target-only? <span class="go">→ 3, 4, 6</span></li>
-        <li>Can p, q predict τ—and what drives jitter? <span class="go">→ 5</span></li>
+        <li>Can logged p, q predict τ and its spread? <span class="go">→ 5</span></li>
       </ol>
     </section>
 
@@ -498,11 +498,12 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
       </h2>
       <dl class="spec">
         <dt>Model</dt><dd>Qwen3.8-27B with built-in MTP draft head</dd>
-        <dt>Tasks</dt><dd>10 benchmarks in 5 categories (section 1)</dd>
+        <dt>Scenarios</dt><dd>10 test sets in 5 categories (section 1)</dd>
         <dt>Drafts (k)</dt><dd>2, 3, or 5 draft tokens proposed per step</dd>
         <dt>Sampling</dt><dd>temperatures T<sub>t</sub>, T<sub>d</sub> ∈ {0.3, 0.6, 1.0, 1.2}</dd>
-        <dt>Logged</dt><dd>target p and draft q recorded at every slot</dd>
+        <dt>Logged</dt><dd>target p and draft q at every draft position</dd>
         <dt>Entropy</dt><dd>uncertainty of p, in bits: 0 = one certain token, 1 = two equally likely</dd>
+        <dt>Flat / sharp</dt><dd>token whose top-1 probability under p is <span class="nw">&lt; 0.5</span> / <span class="nw">≥ 0.9</span></dd>
       </dl>
       <table>
         <thead>
@@ -529,17 +530,17 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
           </tr>
         </tbody>
       </table>
-      <p class="cap" style="margin-bottom:0">u ~ U[0,1]. Block verifies the full draft jointly and keeps the longest accepted prefix. Task accuracy matches no speculation across all verifiers.</p>
+      <p class="cap" style="margin-bottom:0">u ~ U[0,1]. Block verifies the full draft jointly and keeps the longest accepted prefix. All three keep task accuracy equal to decoding without speculation.</p>
     </section>
 
     <section>
-      <h2><span class="n">1</span><span>Workload sharpness sets the ceiling</span></h2>
+      <h2><span class="n">1</span><span>Low-entropy scenarios accept the most drafts</span></h2>
       <img class="fig" src="figs/scenarios.svg" alt="Per scenario: share of tokens by target entropy, accepted length for three verifiers with 2 and 5 draft tokens, and speed-up">
       <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1. Target entropy: entropy of p at each generated token. Speed-up: RS vs. no speculation.</p>
       <ul>
-        <li><b>Code &amp; math are sharp:</b> 90% of HumanEval tokens are below 0.1 bits, reaching τ = 5.45 of 6 (<span class="nw">k = 5</span>).</li>
-        <li><b>Knowledge, QA &amp; chat are flatter:</b> only 34% of SimpleQA tokens are below 0.1 bits, capping τ at 3.28 of 6.</li>
-        <li><b>Long drafts scale with sharpness:</b> <span class="nw">k = 2 → 5</span> lifts HumanEval <span class="nw">2.3× → 3.5×</span> vs. SimpleQA <span class="nw">1.9× → 2.0×</span>.</li>
+        <li><b>Code &amp; math are low-entropy:</b> 90% of HumanEval tokens are below 0.1 bits, reaching τ = 5.45 of 6 (<span class="nw">k = 5</span>).</li>
+        <li><b>Knowledge, QA &amp; chat are higher-entropy:</b> only 34% of SimpleQA tokens are below 0.1 bits, limiting τ to 3.28 of 6.</li>
+        <li><b>Longer drafts pay off most on code:</b> <span class="nw">k = 2 → 5</span> lifts HumanEval <span class="nw">2.3× → 3.5×</span> vs. SimpleQA <span class="nw">1.9× → 2.0×</span>.</li>
       </ul>
     </section>
   </div>
@@ -550,31 +551,31 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
       <h2><span class="n">2</span><span>Always match draft and target temperature</span></h2>
       <img class="fig" src="figs/temperature.svg" alt="Heatmap of accepted length over draft and target temperature, and per-scenario loss against the matched draft">
       <ul>
-        <li><b>The diagonal wins every row.</b> No off-diagonal T<sub>d</sub> beats <span class="nw">T<sub>d</sub> = T<sub>t</sub></span> by more than 0.03 τ (run noise).</li>
-        <li><b>A sharper draft hurts most:</b> <span class="nw">T<sub>t</sub> = 1.2, T<sub>d</sub> = 0.3</span> drops mean τ from 2.56 → 2.14 (SimpleQA: 2.22 → 1.37).</li>
-        <li><b>A flatter draft costs little:</b> <span class="nw">T<sub>t</sub> = 0.3, T<sub>d</sub> = 1.2</span> loses only 2.68 → 2.57; mismatch losses occur almost exclusively at flat positions.</li>
+        <li><b>Matched temperature wins every row.</b> No other T<sub>d</sub> beats <span class="nw">T<sub>d</sub> = T<sub>t</sub></span> by more than 0.03 τ (run noise).</li>
+        <li><b>Too low a T<sub>d</sub> hurts most:</b> <span class="nw">T<sub>t</sub> = 1.2, T<sub>d</sub> = 0.3</span> drops mean τ from 2.56 to 2.14 (SimpleQA: 2.22 to 1.37).</li>
+        <li><b>Too high a T<sub>d</sub> costs little:</b> <span class="nw">T<sub>t</sub> = 0.3, T<sub>d</sub> = 1.2</span> only lowers τ from 2.68 to 2.57. Mismatch losses come almost only from flat tokens.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">3</span><span>Verifiers diverge only at flat positions</span></h2>
+      <h2><span class="n">3</span><span>Verifiers differ only on flat tokens</span></h2>
       <img class="fig" src="figs/buckets.svg" alt="Conditional acceptance at draft positions 1 to 5 by sharpness bucket and verifier">
-      <p class="cap">k = 5, T<sub>d</sub> = T<sub>t</sub>, pooled across 10 benchmarks and 4 temperatures. α<sub>i</sub> conditions on accepting slots 1…i−1.</p>
+      <p class="cap">k = 5, T<sub>d</sub> = T<sub>t</sub>, all 10 scenarios and 4 temperatures. α<sub>i</sub>: acceptance at position i, given 1…i−1 accepted.</p>
       <ul>
-        <li><b>Sharp positions:</b> all three verifiers accept 0.88–0.95 across all five draft slots.</li>
-        <li><b>Flat positions:</b> argmax TO collapses to <b>9%</b> at slot 1 vs. <b>62%</b> for sampled RS/Block (<span class="nw">6.9×</span>).</li>
-        <li><b>Depth resilience:</b> Block holds <b>0.55</b> at slot 5 while per-token RS decays to 0.45.</li>
+        <li><b>Sharp tokens:</b> all three verifiers accept 0.88–0.95 at every draft position.</li>
+        <li><b>Flat tokens:</b> TO accepts only <b>0.09</b> at position 1, RS and Block <b>0.62</b> (<span class="nw">6.9×</span>).</li>
+        <li><b>Later positions:</b> Block keeps <b>0.55</b> at position 5, while RS drops to 0.45.</li>
       </ul>
     </section>
 
     <section>
       <h2><span class="n">4</span><span>Entropy cuts acceptance at every draft position</span></h2>
       <img class="fig" src="figs/entropy.svg" alt="Conditional acceptance against target entropy in bits, one panel per draft position 1 to 5, one line per verifier">
-      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1, all 10 benchmarks; tokens above 4 bits (0.7%) left out.</p>
+      <p class="cap">T<sub>t</sub> = T<sub>d</sub> = 1, all 10 scenarios; tokens above 4 bits (0.7%) left out.</p>
       <ul>
         <li><b>At 3–4 bits:</b> TO accepts <b>0.10–0.19</b>, RS and Block <b>0.27–0.51</b>.</li>
-        <li><b>Depth:</b> at 1–1.5 bits RS accepts 0.68 at position 1, but 0.48 at position 5.</li>
-        <li><b>One curve:</b> α<sub>1</sub> of each benchmark is within 0.08 of the pooled curve.</li>
+        <li><b>Later positions:</b> at 1–1.5 bits RS accepts 0.68 at position 1, but 0.48 at position 5.</li>
+        <li><b>Same curve everywhere:</b> each scenario’s α<sub>1</sub> is within 0.08 of the all-scenario curve.</li>
       </ul>
     </section>
   </div>
@@ -584,16 +585,16 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
     <section>
       <h2><span class="n">5</span><span>Logged p and q predict τ within 0.024</span></h2>
       <img class="fig" src="figs/predict.svg" alt="Prediction error of accepted length by draft length for the exact chain and the closed form, per verifier">
-      <p class="cap">1 point per (task × T<sub>t</sub>). Closed form: the formula of Li et al., from the rates α<sub>i</sub>. Exact chain: expectation over drafted tokens.</p>
+      <p class="cap">1 point per scenario and T<sub>t</sub>. Closed form: Li et al.’s formula from the average α<sub>i</sub>. Exact chain: expected τ of each logged step.</p>
       <ul>
         <li><b>Exact chain:</b> predicts measured τ within <b>0.024</b> in every setting.</li>
-        <li><b>Closed form:</b> within 0.03 for TO/RS, but under-predicts Block by up to <b>0.23</b> at k = 5 (joint verify is non-Markov).</li>
-        <li><b>Step-to-step jitter:</b> token content drives <b>72–85%</b> of acceptance variance; random sampling adds only 15–28%.</li>
+        <li><b>Closed form:</b> within 0.03 for TO/RS, but under-predicts Block by up to <b>0.23</b> at k = 5 (its joint test is not position by position).</li>
+        <li><b>Step-to-step spread:</b> the tokens themselves explain <b>72–85%</b> of the variance in acceptance; sampling randomness only 15–28%.</li>
       </ul>
     </section>
 
     <section>
-      <h2><span class="n">6</span><span>Block verification: +3.9% drafts, flat speed</span></h2>
+      <h2><span class="n">6</span><span>Block verification: +3.9% accepted, same speed</span></h2>
       <img class="fig" src="figs/block_gain.svg" alt="Extra accepted draft tokens of block verification over rejection sampling on identical drafts, per scenario and draft length">
       <table>
         <thead>
@@ -611,7 +612,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
           <tr class="best"><td>k = 5 (fastest)</td><td class="num">36.1</td><td class="num">89.1</td><td class="num">93.5</td><td class="num">93.2</td></tr>
         </tbody>
       </table>
-      <p class="cap">Mean across all 10 benchmarks (T<sub>t</sub> &gt; 0, matched <span class="nw">T<sub>d</sub> = T<sub>t</sub>).</span></p>
+      <p class="cap">Mean across all 10 scenarios (T<sub>t</sub> &gt; 0, matched <span class="nw">T<sub>d</sub> = T<sub>t</sub>).</span></p>
       <ul>
         <li>On identical drafts, Block accepts up to <b>3.9% more tokens</b> than RS at k = 5 (SimpleQA), yet decode speed differs by <b>less than 0.5%</b>.</li>
       </ul>
@@ -628,11 +629,11 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
         <span>Conclusions for Serving</span>
       </h2>
       <ol>
-        <li><b>Always enforce T<sub>d</sub> = T<sub>t</sub>.</b> Never run a sharper draft than the target; flat tokens collapse first.</li>
-        <li><b>Enable RS on flat workloads</b> (chat, open QA, <span class="nw">T<sub>t</sub> ≥ 1</span>). On low-T code/math, default TO matches RS.</li>
-        <li><b>Draft aggressively (k = 5):</b> longest drafts deliver peak decode speed in every benchmark at <span class="nw">T<sub>t</sub> ≤ 1</span>.</li>
-        <li><b>Skip block verification for general serving:</b> its ≤3.9% token gain on flat text is offset by verify overhead.</li>
-        <li><b>Simulate offline first:</b> logged (p, q) predict τ within 0.024—tune k, T<sub>d</sub>, and verifier before redeploying.</li>
+        <li><b>Always set T<sub>d</sub> = T<sub>t</sub>.</b> A draft temperature below the target’s hurts most, and flat tokens fail first.</li>
+        <li><b>Use RS for high-entropy scenarios</b> (chat, open QA, <span class="nw">T<sub>t</sub> ≥ 1</span>). For code and math at low T<sub>t</sub>, TO does as well.</li>
+        <li><b>Use long drafts (k = 5):</b> the fastest decoding in every scenario at <span class="nw">T<sub>t</sub> ≤ 1</span>.</li>
+        <li><b>Block verification is not worth it yet:</b> its extra verify cost eats its ≤3.9% gain in accepted tokens.</li>
+        <li><b>Tune offline first:</b> logged p, q predict τ within 0.024, so k, T<sub>d</sub> and the verifier can be chosen before deployment.</li>
       </ol>
     </section>
   </div>
@@ -644,7 +645,7 @@ if (VARIANT.get("palette")) document.addEventListener("DOMContentLoaded", () => 
     <span>Z. Sun, U. Mendlovic, Y. Leviathan, et al. <i>Block Verification Accelerates Speculative Decoding.</i> arXiv:2403.10444. &nbsp;·&nbsp; Y. Leviathan, M. Kalman, Y. Matias. <i>Fast Inference from Transformers via Speculative Decoding.</i> ICML 2023.</span>
   </div>
   <div>
-    <b>Notation.</b> τ: tokens accepted by the target per verify step (accepted drafts + 1). α<sub>i</sub>: conditional acceptance of draft slot i. p, q: target &amp; draft distributions. H(p): target entropy in bits.
+    <b>Notation.</b> τ: tokens accepted by the target per verify step (accepted drafts + 1). α<sub>i</sub>: acceptance at draft position i, given 1…i−1 accepted. p, q: target &amp; draft distributions. H(p): target entropy in bits.
   </div>
 </footer>
 
