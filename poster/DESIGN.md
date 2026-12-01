@@ -1,38 +1,37 @@
 # Design notes
 
-## Philosophy: Quiet Instrument
+## Philosophy: Quiet Instrument (Refined)
 
-The poster is treated as a measuring instrument: white paper, one navy, one crimson, and three
-colors that belong to the data (blue = target-only, orange = rejection sampling, green = block
-verification). Every colored mark means the same thing everywhere on the sheet.
+The poster is designed as a precision measuring instrument: crisp white paper, deep Harvard navy
+(`#0f223d`), restrained Harvard crimson (`#a51c30`), and a colorblind-safe categorical triad reserved
+exclusively for the three verifiers (cobalt `#2563eb` = target-only, vermilion `#e05a1e` = rejection
+sampling, emerald-teal `#0d9488` = block verification). Every colored mark means the same thing
+everywhere on the sheet—legend pill, tables, and all six charts.
 
-Space does the organizing. There are no boxes around sections; 1.5 in of empty paper frames the
-sheet, 0.6 in gutters separate three columns, and a thin navy rule opens each section. Only two
-blocks are filled with navy, and they hold what a passer-by should leave with: the main findings
-at the top and the conclusions at the bottom right.
+Space does the organizing. Sections remain unboxed on white paper with 1.5 in outer margins on all
+four edges, 0.58 in column gutters, and dual-tone architectural top rules (a crimson lead segment
+extending into a crisp navy hairline). Only two gradient-navy anchors are filled—Main Quantitative
+Findings at the top and Conclusions for Serving at the bottom right—framing the entire sheet.
 
-Type sets the reading distance. The title (90 pt) and the four findings (54 pt) read from across
-the room, the section headings (36 pt) from 3 to 5 ft, and the body (20 pt) at arm's length. Large
-light crimson numerals give the reading order, and the Objective section points each question to
-the numbered section that answers it.
-
-Each figure carries one statement, written as its section heading. Text next to a figure says what
-to see in it, not how it was made.
+Type and icons set the reading distance. Title (88 pt) and headline KPIs (46 pt with custom vector
+icons) read from across the room; section headings (33 pt) with light crimson numerals (`1`–`6`) and
+minimalist vector icons (`Objective`, `Experimental Setup`, `Conclusions`) read from 3 to 5 ft; body
+text (18.6 pt, `Inter` / `Inter Display`) reads cleanly at arm's length. An inline SVG pipeline
+schematic in Objective explains `k`, `p`, `q`, `α_i`, and `τ` in one glance.
 
 ## Check against the Harvard Catalyst poster rubric
 
 | Criterion | How the poster meets it |
 |---|---|
-| Organization and flow | Sections numbered 1 to 6 in reading order; Q1 to Q4 point to section numbers |
-| Graphics | Verifier colors fixed across all figures and tables; numerals and navy blocks as anchors |
-| Data visualization | One figure per result, labeled axes with units, direct value labels on key points |
-| Text | Title 90 pt, headings 36 pt, body 20 pt, 8 to 10 words per line; text covers about 42% of the sheet |
-| White space | 1.5 in margins on all edges, 0.6 in gutters, no boxed sections |
-| Objectives | Stated under the heading "Objective" as four questions |
-| Main points | "Main findings" band under the title and a "Conclusions for serving" block |
+| Organization and flow | Sections numbered 1 to 6 in reading order; Q1–Q4 point directly to section numbers with pill badges |
+| Graphics & iconography | Unified verifier color system across pill key, tables, and charts; custom vector icons + inline decoding schematic |
+| Data visualization | One claim-driven figure per section, category banding, navy τ-heatmap, highlighted flat-bucket divergence (`6.9×`), `±0.024` error band |
+| Text & depth | Title 88 pt, headings 34.5 pt, body 19.5 pt; ~40% text coverage; focused on high-level quantitative results without low-level implementation clutter |
+| White space | Exact 1.5 in margins on all edges, 0.58 in gutters, unboxed sections, balanced 3-column rhythm |
+| Objectives | Stated under "Objective" with a visual pipeline diagram and four linked research questions |
+| Main points | "Main quantitative findings" banner with KPI icons at top + "Conclusions for Serving" anchor at bottom right |
 
 ## Logo
 
-The header carries the Harvard SEAS logo, `src/assets/seas-logo.svg`. It is the SVG that
-seas.harvard.edu serves in its own page header, saved unchanged: no redrawing, recoloring or
-re-spacing. No other logo is placed on the poster.
+The header carries the official Harvard SEAS logo, `src/assets/seas-logo.svg`, unmodified: no
+redrawing, recoloring, or re-spacing. No other logo is placed on the poster.
