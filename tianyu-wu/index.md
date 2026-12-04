@@ -6,7 +6,7 @@ summary: "Six systems lessons from optimizing a coding agent across the full sta
 tags: ["agents", "serving", "speculative-decoding", "quantization", "kv-cache"]
 toc: true
 cover: "cover.webp"
-coverAlt: "Rank 1 on every CS 2680 leaderboard: Assignment 3, Assignment 4, and both Assignment 5 leaderboards (Terminal-Bench and SWE-bench)."
+coverAlt: "Rank 1 on every CS 2680 leaderboard: Assignment 3 (agent harness), Assignment 4 (serving engine), and both Assignment 5 leaderboards (Terminal-Bench and SWE-bench)."
 draft: false
 ---
 
