@@ -5,6 +5,8 @@ authors: ["Tianyu Wu"]
 summary: "Six systems lessons from optimizing a coding agent across the full stack on a single 32 GB RTX PRO 4500: harness verification and context control, hybrid KV/GDN memory co-design, low-batch speculation and sm_120 kernels (2.3x decode throughput), dense active capacity, and NVFP4/W4A16 quantization on Terminal-Bench 2.0."
 tags: ["agents", "serving", "speculative-decoding", "quantization", "kv-cache"]
 toc: true
+cover: "cover.webp"
+coverAlt: "Rank 1 on the CS 2680 leaderboards: Assignment 3 (coding agent), Assignment 4 (agent serving), and both Assignment 5 leaderboards, Terminal-Bench and SWE-bench."
 draft: false
 ---
 
